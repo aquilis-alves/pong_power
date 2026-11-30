@@ -65,7 +65,7 @@ class Power:
                     GeneralPower.small_ball(main_ball)
                 else:
                     main_ball.radius=cg.BOLA_TAMANHO
-                    
+
             case 'Big_ball':
                 if activate:
                     GeneralPower.big_ball(main_ball)
@@ -78,6 +78,8 @@ class Power:
                     plus_balls=GeneralPower.many_balls()
                     for i in range(plus_balls):
                         balls_in_game.append(Ball((main_ball.position.x, main_ball.position.y), cg.TELA, cg.BOLA_TAMANHO))
+                        balls_in_game[-1].radius=main_ball.radius
+                        balls_in_game[-1].color=main_ball.color
                         balls_in_game[-1].speed[0]-=abs(random.choice([1,1.1,1.3,1.5]))                
                         balls_in_game[-1].speed[1]-=abs(random.choice([1,1.1,1.3,1.5]))                
                 else:

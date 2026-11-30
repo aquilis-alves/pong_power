@@ -17,7 +17,7 @@ class GeneralPower:
 
     @staticmethod
     def big_ball(ball):
-        ball.radius+=15
+        ball.radius += 15
 
 class PlayerPower:
 
