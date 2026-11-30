@@ -107,4 +107,4 @@ class player:
         self.form = pygame.Rect(self.position.x, self.position.y, self.width, self.height)
 
         color = "cyan" if self.dash_timer > 0 else self.color
-        #pygame.draw.rect(screen, color, self.form)
+        

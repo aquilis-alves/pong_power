@@ -1,4 +1,6 @@
 import random
+import pygame
+from Config import Config as cg
 
 class GeneralPower:
     @staticmethod
@@ -40,6 +42,14 @@ class PlayerPower:
             PlayerPower.players_small_debuff.append(player)
             player.height-=60
             player.small=True
+
+    @staticmethod
+    def extra_bar():
+        
+        place=random.choice([[50,cg.ALTURA//2],[cg.LARGURA-50, cg.ALTURA//2]])
+
+        return pygame.Rect(place[0], place[1], 15, cg.JOGADOR_TAMANHO)
+
        
 
 
