@@ -7,6 +7,8 @@ from powers import GeneralPower, PlayerPower
 from game_over import Game_over
 from menu import Menu
 import random
+from Sprites import Sprites as spt
+
 
 
 pygame.init()
@@ -18,10 +20,11 @@ ball = Ball(cg.BOLA_POS_INICIAL, cg.TELA, cg.BOLA_TAMANHO)
 player1 = player('player1',cg.JOGADOR_TAMANHO, cg.JOGADOR1_POS, cg.TELA)
 player2 = player('player2',cg.JOGADOR_TAMANHO, cg.JOGADOR2_POS, cg.TELA, is_player1=False)
 
+
 players = [player1, player2]
 balls_in_game=[ball]
 main_ball=balls_in_game[0]
-possible_powers=['Fast_ball','Lock_player1','Lock_player2','Small_ball','Small_player1','Small_player2', 'Many_balls']
+possible_powers=['Fast_ball','Lock_player1','Lock_player2','Small_ball','Small_player1','Small_player2', 'Many_balls','Big_ball']
 powers_in_game={}
 
 
@@ -30,8 +33,13 @@ max_points = 0
 
 # sounds 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 hit_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "hit_1.wav"))
 point_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "point_1.wav"))
+lock_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "lock_player.wav"))
+ball_explosion_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "ball_explosion.wav"))
+small_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "small.wav"))
+
 font = pygame.font.SysFont('consolas', 30)
 
 
@@ -57,6 +65,7 @@ class Power:
                     GeneralPower.small_ball(main_ball)
                 else:
                     main_ball.radius=cg.BOLA_TAMANHO
+                    
             case 'Big_ball':
                 if activate:
                     GeneralPower.big_ball(main_ball)
@@ -65,6 +74,7 @@ class Power:
 
             case 'Many_balls':
                 if activate:
+                    ball_explosion_sound.play()
                     plus_balls=GeneralPower.many_balls()
                     for i in range(plus_balls):
                         balls_in_game.append(Ball((main_ball.position.x, main_ball.position.y), cg.TELA, cg.BOLA_TAMANHO))
@@ -75,13 +85,16 @@ class Power:
 
             case 'Small_player1' | 'Small_player2':
                 if activate:
+                    small_sound.play()
                     PlayerPower.small_player(player1, player2)
                 else:
                     if PlayerPower.players_small_debuff:
-                        PlayerPower.players_small_debuff.pop(0).height=cg.JOGADOR_TAMANHO
+                        PlayerPower.players_small_debuff[0].height=cg.JOGADOR_TAMANHO
+                        PlayerPower.players_small_debuff.pop(0).small=False
                     
             case 'Lock_player1' | 'Lock_player2':
                 if activate:
+                    lock_sound.play()
                     PlayerPower.lock_player(player1, player2)
                 else:
                     if PlayerPower.players_with_lock_debuff:
@@ -93,7 +106,9 @@ class Power:
                 main_ball.color=(255,0,0)
             case 'Lock_player1' | 'Lock_player2':
                 for player_locked in PlayerPower.players_with_lock_debuff:
+                    pygame.draw.line(screen, (255,100,100), (player_locked.position.x-2, cg.ALTURA), (player_locked.position.x-2, 50), 2)
                     pygame.draw.line(screen, (255,0,0), (player_locked.position.x, cg.ALTURA), (player_locked.position.x, 50), 2)
+                    pygame.draw.line(screen, (255,100,100), (player_locked.position.x+2, cg.ALTURA), (player_locked.position.x+2, 50), 2)
 
 def false_scored_extra_balls(ball):    
     if ball.position.x > cg.LARGURA or ball.position.x < 0:
@@ -203,6 +218,16 @@ while running:
 
             inicial_time = actual_time
             wait_time = random.choice([2000, 3000, 4000, 5000])
+
+        if player1.small:
+            screen.blit(spt.small_bar_orange, (player1.position.x, player1.position.y))
+        else:
+            screen.blit(spt.bar_orange, (player1.position.x, player1.position.y))
+
+        if player2.small:
+            screen.blit(spt.small_bar_blue, (player2.position.x, player2.position.y))
+        else:
+            screen.blit(spt.bar_blue, (player2.position.x, player2.position.y))
 
         for power, start_time in list(powers_in_game.items()):
 

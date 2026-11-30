@@ -1,7 +1,7 @@
 import pygame
 
 class player:
-    def __init__(self, nome, height, position, screen_size, max_speed=500, color="white", is_player1=True):
+    def __init__(self, nome, height, position, screen_size, max_speed=600, color="white", is_player1=True):
         self.nome = nome
         
         self.height = height
@@ -15,6 +15,7 @@ class player:
         self.score = 0
         self.increase_speed = 1
         self.free = True
+        self.small=False
         self.is_player1 = is_player1
 
         # teclas de movimento
@@ -26,9 +27,9 @@ class player:
             forward_key, forward_vec = pygame.K_LEFT, pygame.Vector2(-1, 0)
 
         # --- dash ---
-        self.dash_speed = 1500
+        self.dash_speed = 1600
         self.dash_duration = 0.12
-        self.dash_cooldown = 0.25
+        self.dash_cooldown = 0.50
         self.double_tap_window = 0.25
         self.dash_timer = 0.0
         self.dash_cooldown_timer = 0.0
@@ -106,4 +107,4 @@ class player:
         self.form = pygame.Rect(self.position.x, self.position.y, self.width, self.height)
 
         color = "cyan" if self.dash_timer > 0 else self.color
-        pygame.draw.rect(screen, color, self.form)
+        #pygame.draw.rect(screen, color, self.form)
