@@ -17,7 +17,7 @@ class GeneralPower:
 
     @staticmethod
     def big_ball(ball):
-        ball.radius+=15
+        ball.radius += 15
 
 class PlayerPower:
 
@@ -26,6 +26,7 @@ class PlayerPower:
 
     @staticmethod
     def lock_player(player1,player2):
+        
         player=random.choice([player1,player2])
         if player not in PlayerPower.players_with_lock_debuff:
             PlayerPower.players_with_lock_debuff.append(player)
@@ -38,6 +39,7 @@ class PlayerPower:
         if player not in PlayerPower.players_small_debuff:
             PlayerPower.players_small_debuff.append(player)
             player.height-=60
+            player.small=True
        
 
 
