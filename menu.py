@@ -2,7 +2,10 @@ import pygame
 from Config import Config as cg
 from Ball import Ball
 
+
+
 class Menu:
+
     """Menu navegável por teclado e mouse.
 
     Uso no main:
@@ -10,7 +13,7 @@ class Menu:
         escolha = menu.run()   # retorna o texto da opção em minúsculo
     """
 
-    def __init__(self, screen, clock, titulo="PONG", opcoes=("Jogar 5", "Jogar 10", "Jogar Inf", "Sair")):
+    def __init__(self, screen, clock, titulo="THE pong", opcoes=("Jogar 5", "Jogar 10", "Jogar Inf", "Sair")):
         self.screen = screen
         self.clock = clock
         self.titulo = titulo
@@ -141,8 +144,10 @@ class Menu:
 
     def run(self):
         self.selecionado = 0
+  
         while True:
             for event in pygame.event.get():
+              
                 resultado = self._tratar_evento(event)
                 if resultado is None:
                     continue

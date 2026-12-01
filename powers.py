@@ -8,11 +8,13 @@ class GeneralPower:
     def speed_ball(ball):
         ball.speed[0] *= 2
         ball.speed[1] *= 2
-        ball.color = (255,255,0)
+        ball.quick=True
+        
 
     @staticmethod
     def small_ball(ball):
         ball.radius -= 10
+        ball.small=True
 
     @staticmethod
     def many_balls():
@@ -21,6 +23,8 @@ class GeneralPower:
     @staticmethod
     def big_ball(ball):
         ball.radius += 15
+        ball.big=True
+        
 
 class PlayerPower:
 

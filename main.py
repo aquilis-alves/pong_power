@@ -67,13 +67,13 @@ def false_scored_extra_balls(ball):
     
 def scored(ball, player1, player2):
     if ball.position.x > cg.LARGURA:
-        player2.score += 1
-        player2.add_energy(ENERGY_GOAL)
+        player1.score += 1
+        player1.add_energy(ENERGY_GOAL)
         return True
     
     elif ball.position.x < 0:
-        player1.score += 1
-        player1.add_energy(ENERGY_GOAL)
+        player2.score += 1
+        player2.add_energy(ENERGY_GOAL)
         return True
         
 def limit_speed(ball):
@@ -269,6 +269,7 @@ while running:
 
 
     menu_option = menu.run()
+
     
     ball = Ball(cg.BOLA_POS_INICIAL, cg.TELA, cg.BOLA_TAMANHO)
     player1 = player(menu.nome1,cg.JOGADOR_TAMANHO, cg.JOGADOR1_POS, cg.TELA)
@@ -321,6 +322,7 @@ while running:
                                 b.speed[0] /= 2
                                 b.speed[1] /= 2
                                 b.color = (255, 255, 255)
+                                main_ball.quick=False
 
                     case 'Small_ball':
                         if activate:
@@ -330,12 +332,14 @@ while running:
                             b = power_targets.pop('Small_ball', None)
                             if b:
                                 b.radius = cg.BOLA_TAMANHO
+                                main_ball.small=False
 
                     case 'Big_ball':
                         if activate:
                             GeneralPower.big_ball(main_ball)
                         else:
                             main_ball.radius=cg.BOLA_TAMANHO
+                            main_ball.big=False
 
                     case 'Many_balls':
                         if activate:
@@ -496,8 +500,8 @@ while running:
         
         
         pygame.draw.line(screen, (255,255,255), (0, 50), (1280, 50), 4)
-        screen.blit(font.render(f'{player1.score}', True, (255,255,255)), [(cg.LARGURA//2)+30, 15])
-        screen.blit(font.render(f'{player2.score}', True, (255,255,255)), [(cg.LARGURA//2)-40, 15])
+        screen.blit(font.render(f'{player2.score}', True, (255,255,255)), [(cg.LARGURA//2)+30, 15])
+        screen.blit(font.render(f'{player1.score}', True, (255,255,255)), [(cg.LARGURA//2)-40, 15])
         draw_energy(screen, player1, 20)
         draw_energy(screen, player2, cg.LARGURA - 220)
         

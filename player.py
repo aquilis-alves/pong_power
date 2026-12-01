@@ -20,7 +20,7 @@ class player:
         
         self.energy = 0
         self.energy_max = 10
-        self.k_special = pygame.K_SPACE if is_player1 else pygame.K_l
+        self.k_special = pygame.K_SPACE if is_player1 else pygame.K_RSHIFT
         self.frozen_timer = 0.0
         self.next_special = None
         
