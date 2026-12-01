@@ -321,6 +321,7 @@ while running:
                             pygame.draw.line(screen, (255,0,0), (player_locked.position.x, cg.ALTURA), (player_locked.position.x, 50), 2)
                             pygame.draw.line(screen, (255,100,100), (player_locked.position.x+2, cg.ALTURA), (player_locked.position.x+2, 50), 2)
 
+
                     case 'Extra_bar1' | 'Extra_bar2':
                         now = pygame.time.get_ticks()
                         for extra in extra_bars:

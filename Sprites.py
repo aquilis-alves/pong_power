@@ -15,7 +15,10 @@ class Sprites:
     bar_orange = pygame.image.load(sprite('laranja_barra_normal.png')).convert_alpha()
     small_bar_blue = pygame.image.load(sprite('azul_barra_pequena.png')).convert_alpha()
     small_bar_orange = pygame.image.load(sprite('laranja_barra_pequena.png')).convert_alpha()
+
     save_bar = pygame.image.load(sprite('save_bar.png')).convert_alpha()
+
+  
     
     save_bar = pygame.Surface((15, cg.JOGADOR_TAMANHO))
     save_bar.fill((0, 255, 120))
