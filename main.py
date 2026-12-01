@@ -24,6 +24,8 @@ ENERGY_POWER_SHOT = 2
 POWER_SHOT_SPEED = 5
 MAX_BALL_SPEED = 10
 MAX_POWERS = 3
+LASER_SPREAD_PUSH = 4
+LASER_SPREAD_BALL = 4
 
 EXCLUSIVE = {'Small_ball': 'Big_ball', 'Big_ball': 'Small_ball'}
 
@@ -122,53 +124,105 @@ def who_win(player1, player2, max_points):
     
     return False
 
-SPECIALS = ['Freeze_enemy']
 
 class Laser:
-    def __init__(self, x, y, direction, owner, kind):
-        self.rect = pygame.Rect(0, 0, 40, 6)
-        self.rect.center = (x, y)
-        self.pos_x = float(self.rect.x)
-        self.direction = direction      # +1 vai pra direita, -1 pra esquerda
+    SPEED = 900
+
+    def __init__(self, owner, kind, target, spread_deg, delay=0.0):
         self.owner = owner
-        self.kind = kind                # 'push' ou 'ball'
-        self.speed = 900                # pixels por segundo
+        self.kind = kind                  
+        self.target = target
+        self.spread = spread_deg
+        self.delay = delay                
+        self.forward = 1 if owner.is_player1 else -1
+        self.pos = pygame.Vector2(0, 0)
+        self.dir = None
+        print(self.owner.nome, 'forward', self.forward, 'dir', self.dir)          
+        self.rect = pygame.Rect(0, 0, 12, 12)
         self.color = (255, 0, 255) if kind == 'push' else (0, 255, 120)
 
+    def target_velocity(self):
+        if hasattr(self.target, 'vel'):                 # jogador (px/s)
+            return pygame.Vector2(self.target.vel)
+        return pygame.Vector2(self.target.speed) * cg.FPS   # bola: px/frame -> px/s
+
+    def predict_point(self):
+        target_pos = pygame.Vector2(self.target.form.center)
+        vel = self.target_velocity()
+        future = target_pos.copy()
+        for _ in range(3):
+            t = (future - self.pos).length() / self.SPEED
+            future = target_pos + vel * t
+        return future
+
+    def launch(self):
+        self.pos = pygame.Vector2(self.owner.form.center)
+        d = self.predict_point() - self.pos          # <- era a posição atual
+
+        if d.length() == 0 or d.normalize().x * self.forward < 0.5:
+            d = pygame.Vector2(self.forward, 0)
+
+        self.dir = d.normalize().rotate(random.uniform(-self.spread, self.spread))
+
     def update(self, dt):
-        self.pos_x += self.direction * self.speed * dt
-        self.rect.x = int(self.pos_x)
+        if self.dir is None:
+            self.delay -= dt
+            if self.delay > 0:
+                return
+            self.launch()
+        self.pos += self.dir * self.SPEED * dt
+        self.rect.center = (int(self.pos.x), int(self.pos.y))
 
     def draw(self, screen):
-        pygame.draw.rect(screen, self.color, self.rect, border_radius=3)
+        tail = self.pos - self.dir * 30
+        pygame.draw.line(screen, self.color, tail, self.pos, 5)
 
     def off_screen(self):
-        if self.direction > 0:
-            return self.rect.left > cg.LARGURA
-        return self.rect.right < 0
+        return (self.pos.x < -50 or self.pos.x > cg.LARGURA + 50
+                or self.pos.y < 50 or self.pos.y > cg.ALTURA)
 
 
 SPECIALS = ['Freeze_enemy', 'Big_bar', 'Push_laser', 'Ball_lasers']
 
+SPECIAL_INFO = {
+    'Freeze_enemy': ('CONGELAR', (0, 255, 255)),
+    'Big_bar':      ('BARRA GRANDE', (255, 165, 0)),
+    'Push_laser':   ('LASER EMPURRA', (255, 0, 255)),
+    'Ball_lasers':  ('LASERS NA BOLA', (0, 255, 120)),
+}
+
+small_font = pygame.font.SysFont('consolas,dejavusansmono,liberationmono,monospace', 16)
+
+def roll_special(p, avoid=None):
+    opcoes = [s for s in SPECIALS if s != p.next_special and s != avoid]
+    p.next_special = random.choice(opcoes)
+    print(p.nome, '->', p.next_special)
+
 def activate_special(p):
     enemy = player2 if p is player1 else player1
-    direction = 1 if p.is_player1 else -1
+    special = p.next_special
     p.energy = 0
-    match random.choice(SPECIALS):
+    
+    match special:
         case 'Freeze_enemy':
             enemy.frozen_timer = 2.0
         case 'Big_bar':
             p.big_timer = 5.0
         case 'Push_laser':
-            lasers.append(Laser(p.form.centerx, p.form.centery, direction, p, 'push'))
+            lasers.append(Laser(p, 'push', enemy, LASER_SPREAD_PUSH))
         case 'Ball_lasers':
-            # 3 tiros em fila, um atrás do outro
             for i in range(3):
-                lasers.append(Laser(p.form.centerx - direction * i * 150, p.form.centery, direction, p, 'ball'))
+                lasers.append(Laser(p, 'ball', main_ball, LASER_SPREAD_BALL, delay=i * 0.25))
+
+    roll_special(p)
+    
                 
 def update_lasers(dt):
     for laser in lasers[:]:
         laser.update(dt)
+        if laser.dir is None:      # ainda esperando para sair
+            continue
+
         laser.draw(screen)
         enemy = player2 if laser.owner is player1 else player1
         hit = False
@@ -183,9 +237,10 @@ def update_lasers(dt):
         else:
             for b in balls_in_game:
                 if laser.rect.colliderect(b.form):
-                    b.speed[0] = laser.direction * abs(b.speed[0]) * 1.2
-                    b.speed[1] *= 1.2
-                    limit_speed(b)
+                    nova_vel = min(pygame.Vector2(b.speed).length() * 1.2, MAX_BALL_SPEED)
+                    nova_dir = laser.dir.rotate(random.uniform(-20, 20))
+                    b.speed[0] = nova_dir.x * nova_vel
+                    b.speed[1] = nova_dir.y * nova_vel
                     save_sound.play()
                     hit = True
                     break
@@ -194,11 +249,21 @@ def update_lasers(dt):
             lasers.remove(laser)
             
 def draw_energy(screen, p, x):
-    w, h, y = 200, 14, 18
+    w, h, y = 200, 14, 8
     pygame.draw.rect(screen, (60, 60, 60), (x, y, w, h))
     cor = (255, 215, 0) if p.special_ready else (0, 200, 255)
     pygame.draw.rect(screen, cor, (x, y, int(w * p.energy / p.energy_max), h))
     pygame.draw.rect(screen, (255, 255, 255), (x, y, w, h), 2)
+
+    nome, cor_poder = SPECIAL_INFO[p.next_special]
+    if p.special_ready:
+        texto = f'[{pygame.key.name(p.k_special).upper()}] {nome}'
+        cor_texto = cor_poder
+    else:
+        texto = nome
+        cor_texto = (140, 140, 140)
+
+    screen.blit(small_font.render(texto, True, cor_texto), (x, y + h + 4))
 
 while running:
 
@@ -209,6 +274,8 @@ while running:
     player1 = player(menu.nome1,cg.JOGADOR_TAMANHO, cg.JOGADOR1_POS, cg.TELA)
     player2 = player(menu.nome2,cg.JOGADOR_TAMANHO, cg.JOGADOR2_POS, cg.TELA, is_player1=False)
 
+    roll_special(player1)
+    roll_special(player2, player1.next_special)
 
     players = [player1, player2]
     balls_in_game=[ball]
@@ -433,7 +500,7 @@ while running:
         screen.blit(font.render(f'{player2.score}', True, (255,255,255)), [(cg.LARGURA//2)-40, 15])
         draw_energy(screen, player1, 20)
         draw_energy(screen, player2, cg.LARGURA - 220)
-
+        
         pygame.display.flip()
 
 pygame.quit()

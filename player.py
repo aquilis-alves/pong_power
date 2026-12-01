@@ -22,6 +22,7 @@ class player:
         self.energy_max = 10
         self.k_special = pygame.K_SPACE if is_player1 else pygame.K_l
         self.frozen_timer = 0.0
+        self.next_special = None
         
         self.base_height = height
         self.big = False
@@ -93,6 +94,13 @@ class player:
 
         self.dash_timer = max(0, self.dash_timer - dt)
         self.dash_cooldown_timer = max(0, self.dash_cooldown_timer - dt)
+        
+        self.frozen_timer = max(0, self.frozen_timer - dt)
+        if self.frozen_timer > 0:
+            self.dash_timer = 0
+            self.speed = pygame.Vector2(0, 0)
+            self.form = pygame.Rect(self.position.x, self.position.y, self.width, self.height)
+            return
 
         if self.dash_timer <= 0:
             self._check_dash(keys, dt)
@@ -128,14 +136,6 @@ class player:
         
         self.position.x = max(x_min, min(self.position.x, x_max))
         self.position.y = max(50, min(self.position.y, self.screen_size[1] - self.height))
-        
-        self.frozen_timer = max(0, self.frozen_timer - dt)
-        
-        if self.frozen_timer > 0:
-            self.dash_timer = 0
-            self.speed = pygame.Vector2(0, 0)
-            self.form = pygame.Rect(self.position.x, self.position.y, self.width, self.height)
-            return
         
         self.frozen_timer = max(0, self.frozen_timer - dt)
         self.big_timer = max(0, self.big_timer - dt)
