@@ -19,10 +19,17 @@ class Ball:
         self.form=pygame.Rect(self.position.x, self.position.y, self.radius, self.radius)
 
     def update(self, screen):
-        superiorBorder, inferiorBorder = 0, cg.ALTURA - self.radius
-        
-        if self.position.y>inferiorBorder or self.position.y<superiorBorder+50:
-            self.speed[1]*=-1
+        superior = 50
+        inferior = cg.ALTURA - self.radius
+
+        if self.position.y > inferior:
+            self.position.y = inferior
+            self.speed[1] = -abs(self.speed[1])
+            self.hit2_sound.play()
+            
+        elif self.position.y < superior:
+            self.position.y = superior
+            self.speed[1] = abs(self.speed[1])
             self.hit2_sound.play()
 
         self.position.x+=self.speed[0]

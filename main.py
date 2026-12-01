@@ -18,6 +18,14 @@ running = True
 
 menu = Menu(screen, clock)
 
+ENERGY_GOAL = 3
+ENERGY_BAR_SAVE = 2
+ENERGY_POWER_SHOT = 2
+POWER_SHOT_SPEED = 5
+MAX_BALL_SPEED = 10
+MAX_POWERS = 3
+
+EXCLUSIVE = {'Small_ball': 'Big_ball', 'Big_ball': 'Small_ball'}
 
 # sounds 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -36,6 +44,19 @@ duration_power = 7000
 
 power_time = 0
 
+lasers = []
+
+big_bar_orange = pygame.transform.scale(spt.bar_orange, (spt.bar_orange.get_width(), spt.bar_orange.get_height() + 60))
+big_bar_blue = pygame.transform.scale(spt.bar_blue, (spt.bar_blue.get_width(), spt.bar_blue.get_height() + 60))
+
+def pick_bar(p, normal, small, big):
+    if p.small and p.big:
+        return normal
+    if p.small:
+        return small
+    if p.big:
+        return big
+    return normal
 
 def false_scored_extra_balls(ball):    
     if ball.position.x > cg.LARGURA or ball.position.x < 0:
@@ -43,22 +64,29 @@ def false_scored_extra_balls(ball):
     return False
     
 def scored(ball, player1, player2):
-    
     if ball.position.x > cg.LARGURA:
-        player2.score+=1
+        player2.score += 1
+        player2.add_energy(ENERGY_GOAL)
         return True
-
-    elif ball.position.x < 0:
-        player1.score+=1
-        return True
-
-    return False
     
+    elif ball.position.x < 0:
+        player1.score += 1
+        player1.add_energy(ENERGY_GOAL)
+        return True
+        
+def limit_speed(ball):
+    v = pygame.Vector2(ball.speed)
+    if v.length() > MAX_BALL_SPEED:
+        v.scale_to_length(MAX_BALL_SPEED)
+        ball.speed[0], ball.speed[1] = v.x, v.y
 
 def colidir(ball, p):
     # verifica colisao da bola com player
     if not ball.form.colliderect(p.form):
         return
+    
+    if pygame.Vector2(ball.speed).length() >= POWER_SHOT_SPEED:
+        p.add_energy(ENERGY_POWER_SHOT)
     
     sobre_x = min(ball.form.right, p.form.right) - max(ball.form.left, p.form.left)
     sobre_y = min(ball.form.bottom, p.form.bottom) - max(ball.form.top, p.form.top)
@@ -84,6 +112,8 @@ def colidir(ball, p):
             ball.position.y = p.form.bottom
             ball.speed[1] = abs(ball.speed[1] + p.speed.y * 0.01)
             
+    limit_speed(ball)
+            
 def who_win(player1, player2, max_points):
     if (player1.score >= player2.score + 2) and max(player1.score, player2.score) >= max_points:
         return player1.nome
@@ -91,6 +121,84 @@ def who_win(player1, player2, max_points):
         return player2.nome
     
     return False
+
+SPECIALS = ['Freeze_enemy']
+
+class Laser:
+    def __init__(self, x, y, direction, owner, kind):
+        self.rect = pygame.Rect(0, 0, 40, 6)
+        self.rect.center = (x, y)
+        self.pos_x = float(self.rect.x)
+        self.direction = direction      # +1 vai pra direita, -1 pra esquerda
+        self.owner = owner
+        self.kind = kind                # 'push' ou 'ball'
+        self.speed = 900                # pixels por segundo
+        self.color = (255, 0, 255) if kind == 'push' else (0, 255, 120)
+
+    def update(self, dt):
+        self.pos_x += self.direction * self.speed * dt
+        self.rect.x = int(self.pos_x)
+
+    def draw(self, screen):
+        pygame.draw.rect(screen, self.color, self.rect, border_radius=3)
+
+    def off_screen(self):
+        if self.direction > 0:
+            return self.rect.left > cg.LARGURA
+        return self.rect.right < 0
+
+
+SPECIALS = ['Freeze_enemy', 'Big_bar', 'Push_laser', 'Ball_lasers']
+
+def activate_special(p):
+    enemy = player2 if p is player1 else player1
+    direction = 1 if p.is_player1 else -1
+    p.energy = 0
+    match random.choice(SPECIALS):
+        case 'Freeze_enemy':
+            enemy.frozen_timer = 2.0
+        case 'Big_bar':
+            p.big_timer = 5.0
+        case 'Push_laser':
+            lasers.append(Laser(p.form.centerx, p.form.centery, direction, p, 'push'))
+        case 'Ball_lasers':
+            # 3 tiros em fila, um atrás do outro
+            for i in range(3):
+                lasers.append(Laser(p.form.centerx - direction * i * 150, p.form.centery, direction, p, 'ball'))
+                
+def update_lasers(dt):
+    for laser in lasers[:]:
+        laser.update(dt)
+        laser.draw(screen)
+        enemy = player2 if laser.owner is player1 else player1
+        hit = False
+
+        if laser.kind == 'push':
+            if laser.rect.colliderect(enemy.form):
+                back = -1 if enemy.is_player1 else 1
+                vertical = 1 if laser.rect.centery < enemy.form.centery else -1
+                enemy.push(pygame.Vector2(back * 800, vertical * 1000), 0.15)
+                ball_explosion_sound.play()
+                hit = True
+        else:
+            for b in balls_in_game:
+                if laser.rect.colliderect(b.form):
+                    b.speed[0] = laser.direction * abs(b.speed[0]) * 1.2
+                    b.speed[1] *= 1.2
+                    limit_speed(b)
+                    save_sound.play()
+                    hit = True
+                    break
+
+        if hit or laser.off_screen():
+            lasers.remove(laser)
+            
+def draw_energy(screen, p, x):
+    w, h, y = 200, 14, 18
+    pygame.draw.rect(screen, (60, 60, 60), (x, y, w, h))
+    cor = (255, 215, 0) if p.special_ready else (0, 200, 255)
+    pygame.draw.rect(screen, cor, (x, y, int(w * p.energy / p.energy_max), h))
+    pygame.draw.rect(screen, (255, 255, 255), (x, y, w, h), 2)
 
 while running:
 
@@ -108,7 +216,11 @@ while running:
     possible_powers=['Fast_ball','Lock_player1','Lock_player2','Small_ball','Small_player1','Small_player2', 'Many_balls','Big_ball',
                      'Extra_bar']
     powers_in_game={}
+    power_targets = {}
     extra_bars=[]
+    PlayerPower.players_with_lock_debuff.clear()
+    PlayerPower.players_small_debuff.clear()
+    lasers = []
 
     max_points = 0
 
@@ -136,16 +248,23 @@ while running:
                 match power_type:
                     case 'Fast_ball':
                         if activate:
+                            power_targets['Fast_ball'] = main_ball
                             GeneralPower.speed_ball(main_ball)
                         else:
-                            main_ball.speed[0]/=2
-                            main_ball.speed[1]/=2
-                            main_ball.color=(255,255,255)
+                            b = power_targets.pop('Fast_ball', None)
+                            if b:
+                                b.speed[0] /= 2
+                                b.speed[1] /= 2
+                                b.color = (255, 255, 255)
+
                     case 'Small_ball':
                         if activate:
+                            power_targets['Small_ball'] = main_ball
                             GeneralPower.small_ball(main_ball)
                         else:
-                            main_ball.radius=cg.BOLA_TAMANHO
+                            b = power_targets.pop('Small_ball', None)
+                            if b:
+                                b.radius = cg.BOLA_TAMANHO
 
                     case 'Big_ball':
                         if activate:
@@ -193,7 +312,9 @@ while running:
             def manage_powers(power_type):
                 match power_type:
                     case 'Fast_ball':
-                        main_ball.color=(255,0,0)
+                        b = power_targets.get('Fast_ball')
+                        if b:
+                            b.color = (255, 0, 0)
                     case 'Lock_player1' | 'Lock_player2':
                         for player_locked in PlayerPower.players_with_lock_debuff:
                             pygame.draw.line(screen, (255,100,100), (player_locked.position.x-2, cg.ALTURA), (player_locked.position.x-2, 50), 2)
@@ -201,22 +322,31 @@ while running:
                             pygame.draw.line(screen, (255,100,100), (player_locked.position.x+2, cg.ALTURA), (player_locked.position.x+2, 50), 2)
 
                     case 'Extra_bar':
+                        now = pygame.time.get_ticks()
                         for extra in extra_bars:
                             screen.blit(spt.save_bar, (extra.form.x, extra.form.y))
-                            if extra.form.top<50 or extra.form.bottom>720:
-                                extra.speed*=-1
-    
-                            extra.form.y+=extra.speed
+                            if extra.form.top < 50 or extra.form.bottom > 720:
+                                extra.speed *= -1
 
-                            if main_ball.form.colliderect(extra.form):
+                            extra.form.y += extra.speed
+
+                            if main_ball.form.colliderect(extra.form) and now - getattr(extra, 'last_hit', 0) > 300:
+                                extra.last_hit = now
                                 save_sound.play()
-                                main_ball.speed[0]*=-1
-                                main_ball.speed[1]*=-1
+                                main_ball.speed[0] *= -1
+                                main_ball.speed[1] *= -1
+                                owner = player1 if extra.form.centerx < cg.LARGURA // 2 else player2
+                                owner.add_energy(ENERGY_BAR_SAVE)
                                 
                     
         dt = clock.tick(cg.FPS) / 1000
         
         for event in pygame.event.get():
+            if event.type == pygame.KEYDOWN:
+                for p in players:
+                    if event.key == p.k_special and p.special_ready:
+                        activate_special(p)
+                        
             if event.type == pygame.QUIT:
                 max_points = 0
                 running = False
@@ -228,8 +358,11 @@ while running:
         actual_time = pygame.time.get_ticks()
 
         if actual_time - inicial_time >= wait_time:
-
-            available_powers = [power for power in possible_powers if power not in powers_in_game ]
+            available_powers = [
+                power for power in possible_powers
+                if power not in powers_in_game
+                and EXCLUSIVE.get(power) not in powers_in_game
+            ] if len(powers_in_game) < MAX_POWERS else []
 
             if available_powers:
                 new_power = random.choice(available_powers)
@@ -239,15 +372,13 @@ while running:
             inicial_time = actual_time
             wait_time = random.choice([2000, 3000, 4000, 5000])
 
-        if player1.small:
-            screen.blit(spt.small_bar_orange, (player1.position.x, player1.position.y))
-        else:
-            screen.blit(spt.bar_orange, (player1.position.x, player1.position.y))
+        screen.blit(pick_bar(player1, spt.bar_orange, spt.small_bar_orange, big_bar_orange), (player1.position.x, player1.position.y))
+        
+        screen.blit(pick_bar(player2, spt.bar_blue, spt.small_bar_blue, big_bar_blue), (player2.position.x, player2.position.y))
 
-        if player2.small:
-            screen.blit(spt.small_bar_blue, (player2.position.x, player2.position.y))
-        else:
-            screen.blit(spt.bar_blue, (player2.position.x, player2.position.y))
+        for p in players:
+            if p.frozen_timer > 0:
+                pygame.draw.rect(screen, (0, 255, 255), p.form, 2)
 
         for power, start_time in list(powers_in_game.items()):
 
@@ -278,7 +409,7 @@ while running:
                 if false_scored_extra_balls(ball):
                     balls_in_game.remove(ball)
 
-            
+        update_lasers(dt)
         keys = pygame.key.get_pressed()
         winner = who_win(player1, player2, max_points)
         
@@ -299,8 +430,10 @@ while running:
         
         
         pygame.draw.line(screen, (255,255,255), (0, 50), (1280, 50), 4)
-        screen.blit(pygame.font.SysFont('consolas', 30).render(f'{player1.score}', True, (255,255,255), None), [(cg.LARGURA//2)+30, 15])
-        screen.blit(pygame.font.SysFont('consolas', 30).render(f'{player2.score}', True, (255,255,255), None), [(cg.LARGURA//2)-40, 15])
+        screen.blit(font.render(f'{player1.score}', True, (255,255,255)), [(cg.LARGURA//2)+30, 15])
+        screen.blit(font.render(f'{player2.score}', True, (255,255,255)), [(cg.LARGURA//2)-40, 15])
+        draw_energy(screen, player1, 20)
+        draw_energy(screen, player2, cg.LARGURA - 220)
 
         pygame.display.flip()
 
