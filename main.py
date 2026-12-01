@@ -9,8 +9,6 @@ from menu import Menu
 import random
 from Sprites import Sprites as spt
 
-
-
 pygame.init()
 screen = pygame.display.set_mode(cg.TELA)
 clock = pygame.time.Clock()
