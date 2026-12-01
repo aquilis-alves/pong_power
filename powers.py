@@ -1,6 +1,7 @@
 import random
 import pygame
 from Config import Config as cg
+from extra_bar import Extra_bar
 
 class GeneralPower:
     @staticmethod
@@ -25,6 +26,7 @@ class PlayerPower:
 
     players_with_lock_debuff=[]
     players_small_debuff=[]
+  
 
     @staticmethod
     def lock_player(player1,player2):
@@ -44,11 +46,15 @@ class PlayerPower:
             player.small=True
 
     @staticmethod
-    def extra_bar():
+    def extra_bar(player1, player2):
         
         place=random.choice([[50,cg.ALTURA//2],[cg.LARGURA-50, cg.ALTURA//2]])
+        
 
-        return pygame.Rect(place[0], place[1], 15, cg.JOGADOR_TAMANHO)
+        extra=Extra_bar(pygame.Rect(place[0], place[1], 15, cg.JOGADOR_TAMANHO))
+        extra.player_helped=random.choice([player1, player2])
+
+        return extra
 
        
 

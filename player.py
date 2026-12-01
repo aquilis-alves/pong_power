@@ -17,6 +17,17 @@ class player:
         self.free = True
         self.small=False
         self.is_player1 = is_player1
+        
+        self.energy = 0
+        self.energy_max = 10
+        self.k_special = pygame.K_SPACE if is_player1 else pygame.K_l
+        self.frozen_timer = 0.0
+        
+        self.base_height = height
+        self.big = False
+        self.big_timer = 0.0
+        self.push_vel = pygame.Vector2(0, 0)
+        self.push_timer = 0.0
 
         # teclas de movimento
         if is_player1:
@@ -43,6 +54,17 @@ class player:
         
         self.time_since_tap = {k: float("inf") for k in self.dash_keys}
         self.was_pressed = {k: False for k in self.dash_keys}
+        
+    def add_energy(self, amount=1):
+        self.energy = min(self.energy_max, self.energy + amount)
+
+    @property
+    def special_ready(self):
+        return self.energy >= self.energy_max
+    
+    def push(self, vel, duration=0.15):
+        self.push_vel = vel
+        self.push_timer = duration
 
     def _check_dash(self, keys, dt):
         for key, vec in self.dash_keys.items():
@@ -101,10 +123,33 @@ class player:
             x_min, x_max = meio, self.screen_size[0] - self.width
 
         self.position += self.speed * dt
+        if self.push_timer > 0:
+            self.position += self.push_vel * dt
+        
         self.position.x = max(x_min, min(self.position.x, x_max))
         self.position.y = max(50, min(self.position.y, self.screen_size[1] - self.height))
+        
+        self.frozen_timer = max(0, self.frozen_timer - dt)
+        
+        if self.frozen_timer > 0:
+            self.dash_timer = 0
+            self.speed = pygame.Vector2(0, 0)
+            self.form = pygame.Rect(self.position.x, self.position.y, self.width, self.height)
+            return
+        
+        self.frozen_timer = max(0, self.frozen_timer - dt)
+        self.big_timer = max(0, self.big_timer - dt)
+        self.big = self.big_timer > 0
+        self.push_timer = max(0, self.push_timer - dt)
+
+        self.height = self.base_height - (60 if self.small else 0) + (60 if self.big else 0)
+
+        if self.frozen_timer > 0:
+            self.dash_timer = 0
+            self.speed = pygame.Vector2(0, 0)
+            self.form = pygame.Rect(self.position.x, self.position.y, self.width, self.height)
+            return
 
         self.form = pygame.Rect(self.position.x, self.position.y, self.width, self.height)
 
         color = "cyan" if self.dash_timer > 0 else self.color
-        
