@@ -239,8 +239,6 @@ while running:
     elif menu_option == 'sair':
         pygame.quit()
         
-    
-        
     while max_points != 0:
         class Power:
             @staticmethod
@@ -314,7 +312,7 @@ while running:
                     case 'Fast_ball':
                         b = power_targets.get('Fast_ball')
                         if b:
-                            b.color = (255, 0, 0)
+                            b.color = (255, 255, 0)
                     case 'Lock_player1' | 'Lock_player2':
                         for player_locked in PlayerPower.players_with_lock_debuff:
                             pygame.draw.line(screen, (255,100,100), (player_locked.position.x-2, cg.ALTURA), (player_locked.position.x-2, 50), 2)
