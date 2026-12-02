@@ -1,4 +1,5 @@
 import pygame
+import math
 import os
 from Config import Config as cg
 from player import player
@@ -18,14 +19,15 @@ running = True
 
 menu = Menu(screen, clock)
 
-ENERGY_GOAL = 3
-ENERGY_BAR_SAVE = 2
-ENERGY_POWER_SHOT = 2
+ENERGY_GOAL = 30
+ENERGY_BAR_SAVE = 20
+ENERGY_POWER_SHOT = 20
 POWER_SHOT_SPEED = 5
 MAX_BALL_SPEED = 10
 MAX_POWERS = 3
 LASER_SPREAD_PUSH = 4
 LASER_SPREAD_BALL = 4
+DEBUG_HITBOX = False
 
 EXCLUSIVE = {'Small_ball': 'Big_ball', 'Big_ball': 'Small_ball'}
 
@@ -47,6 +49,8 @@ duration_power = 7000
 power_time = 0
 
 lasers = []
+smokes = []
+smokes.clear()
 
 big_bar_orange = pygame.transform.scale(spt.bar_orange, (spt.bar_orange.get_width(), spt.bar_orange.get_height() + 60))
 big_bar_blue = pygame.transform.scale(spt.bar_blue, (spt.bar_blue.get_width(), spt.bar_blue.get_height() + 60))
@@ -127,6 +131,8 @@ def who_win(player1, player2, max_points):
 
 class Laser:
     SPEED = 900
+    SPIN_SPEED = 720
+    HITBOX = {'ball': (14, 14, 12), 'push': (28, 28, 0)}
 
     def __init__(self, owner, kind, target, spread_deg, delay=0.0):
         self.owner = owner
@@ -136,14 +142,15 @@ class Laser:
         self.delay = delay                
         self.forward = 1 if owner.is_player1 else -1
         self.pos = pygame.Vector2(0, 0)
-        self.dir = None
-        print(self.owner.nome, 'forward', self.forward, 'dir', self.dir)          
-        self.rect = pygame.Rect(0, 0, 12, 12)
+        self.dir = None         
+        self.rect = pygame.Rect(0, 0, *Laser.HITBOX[kind][:2])
+        self.images = []
+        self.spin = 0.0
         self.color = (255, 0, 255) if kind == 'push' else (0, 255, 120)
 
     def target_velocity(self):
-        if hasattr(self.target, 'vel'):                 # jogador (px/s)
-            return pygame.Vector2(self.target.vel)
+        if self.kind == 'push':
+            return pygame.Vector2(getattr(self.target, 'vel', (0, 0)))
         return pygame.Vector2(self.target.speed) * cg.FPS   # bola: px/frame -> px/s
 
     def predict_point(self):
@@ -151,18 +158,26 @@ class Laser:
         vel = self.target_velocity()
         future = target_pos.copy()
         for _ in range(3):
-            t = (future - self.pos).length() / self.SPEED
+            t = min((future - self.pos).length() / self.SPEED, 0.4)
             future = target_pos + vel * t
         return future
 
     def launch(self):
         self.pos = pygame.Vector2(self.owner.form.center)
-        d = self.predict_point() - self.pos          # <- era a posição atual
+        d = self.predict_point() - self.pos
 
-        if d.length() == 0 or d.normalize().x * self.forward < 0.5:
+        if d.length() == 0 or d.normalize().x * self.forward < 0.1:
             d = pygame.Vector2(self.forward, 0)
 
         self.dir = d.normalize().rotate(random.uniform(-self.spread, self.spread))
+        self.build_images()
+
+    def build_images(self):
+        if self.kind == 'push':
+            self.images = [spt.push_proj]     # a banana gira no draw
+        else:
+            ang = math.degrees(math.atan2(-self.dir.y, self.dir.x))
+            self.images = [pygame.transform.rotate(spt.laser_bolt, ang - 90)]
 
     def update(self, dt):
         if self.dir is None:
@@ -171,17 +186,77 @@ class Laser:
                 return
             self.launch()
         self.pos += self.dir * self.SPEED * dt
-        self.rect.center = (int(self.pos.x), int(self.pos.y))
+        if self.kind == 'push':
+            # gira "rolando" para a frente: horário indo para a direita, anti-horário para a esquerda
+            self.spin = (self.spin - self.forward * self.SPIN_SPEED * dt) % 360
+        w, h, ahead = Laser.HITBOX[self.kind]
+        self.rect.size = (w, h)
+        self.rect.center = (round(self.pos.x + self.dir.x * ahead),
+                            round(self.pos.y + self.dir.y * ahead))
 
     def draw(self, screen):
-        tail = self.pos - self.dir * 30
-        pygame.draw.line(screen, self.color, tail, self.pos, 5)
+        img = self.images[0]
+        if self.kind == 'push':
+            img = pygame.transform.rotate(img, self.spin)
+        screen.blit(img, img.get_rect(center=(round(self.pos.x), round(self.pos.y))))
+        if DEBUG_HITBOX:
+            pygame.draw.rect(screen, (255, 255, 255), self.rect, 1)
 
     def off_screen(self):
         return (self.pos.x < -50 or self.pos.x > cg.LARGURA + 50
                 or self.pos.y < 50 or self.pos.y > cg.ALTURA)
 
+class Smoke:
+    LIFE = 0.55     # duração total, em segundos
+    GROW = 0.2      # fração da vida gasta crescendo
 
+    def __init__(self, x, y, image, max_scale, delay=0.0):
+        self.pos = pygame.Vector2(x, y)
+        self.image = image
+        self.max_scale = max_scale
+        self.t = -delay          # negativo = ainda esperando para aparecer
+
+    def update(self, dt):
+        self.t += dt
+
+    def done(self):
+        return self.t >= self.LIFE
+
+    def draw(self, screen):
+        if self.t < 0:
+            return
+        p = self.t / self.LIFE
+        if p < self.GROW:
+            q = p / self.GROW
+            q = 1 - (1 - q) ** 2                 # começa rápido e vai freando
+            scale = 0.3 + (self.max_scale - 0.3) * q
+            alpha = 255
+        else:
+            q = (p - self.GROW) / (1 - self.GROW)
+            scale = self.max_scale * (1 - 0.5 * q)   # encolhe até a metade
+            alpha = int(255 * (1 - q))               # e some
+
+        w = max(1, int(self.image.get_width() * scale))
+        h = max(1, int(self.image.get_height() * scale))
+        img = pygame.transform.scale(self.image, (w, h))
+        img.set_alpha(alpha)
+        screen.blit(img, img.get_rect(center=(round(self.pos.x), round(self.pos.y))))
+
+
+def spawn_smoke(x, y):
+    frames = random.sample(spt.smoke_frames, len(spt.smoke_frames))
+    for i, img in enumerate(frames):
+        ox, oy = random.randint(-12, 12), random.randint(-12, 12)
+        smokes.append(Smoke(x + ox, y + oy, img, random.uniform(1.8, 2.6), delay=i * 0.05))
+
+
+def update_smokes(dt):
+    for s in smokes[:]:
+        s.update(dt)
+        s.draw(screen)
+        if s.done():
+            smokes.remove(s)
+            
 SPECIALS = ['Freeze_enemy', 'Big_bar', 'Push_laser', 'Ball_lasers']
 
 SPECIAL_INFO = {
@@ -196,7 +271,6 @@ small_font = pygame.font.SysFont('consolas,dejavusansmono,liberationmono,monospa
 def roll_special(p, avoid=None):
     opcoes = [s for s in SPECIALS if s != p.next_special and s != avoid]
     p.next_special = random.choice(opcoes)
-    print(p.nome, '->', p.next_special)
 
 def activate_special(p):
     enemy = player2 if p is player1 else player1
@@ -233,6 +307,7 @@ def update_lasers(dt):
                 vertical = 1 if laser.rect.centery < enemy.form.centery else -1
                 enemy.push(pygame.Vector2(back * 800, vertical * 1000), 0.15)
                 ball_explosion_sound.play()
+                spawn_smoke(*laser.rect.center)
                 hit = True
         else:
             for b in balls_in_game:
@@ -480,6 +555,7 @@ while running:
                     balls_in_game.remove(ball)
 
         update_lasers(dt)
+        update_smokes(dt)
         keys = pygame.key.get_pressed()
         winner = who_win(player1, player2, max_points)
         
