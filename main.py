@@ -332,7 +332,7 @@ def draw_energy(screen, p, x):
 
     nome, cor_poder = SPECIAL_INFO[p.next_special]
     if p.special_ready:
-        texto = f'[{pygame.key.name(p.k_special).upper()}] {nome}'
+        texto = f'{nome}'
         cor_texto = cor_poder
     else:
         texto = nome
