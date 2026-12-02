@@ -24,8 +24,8 @@ class GeneralPower:
     def big_ball(ball):
         ball.radius += 15
         ball.big=True
-        
 
+        
 class PlayerPower:
 
     players_with_lock_debuff=[]

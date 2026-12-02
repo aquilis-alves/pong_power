@@ -32,17 +32,30 @@ class Sprites:
     #ball sprites
     ball1 = pygame.image.load(sprite('esfera_branca_normal1.png')).convert_alpha()
     ball2 =  pygame.image.load(sprite('esfera_branca_normal2.png')).convert_alpha()
+    ball3 =  pygame.image.load(sprite('esfera_branca_normal3.png')).convert_alpha()
+
     small_ball1 =  pygame.image.load(sprite('esfera_branca_pequena1.png')).convert_alpha()
     small_ball2 =  pygame.image.load(sprite('esfera_branca_pequena2.png')).convert_alpha()
+    small_ball3 =  pygame.image.load(sprite('esfera_branca_pequena3.png')).convert_alpha()
+
     big_ball1 =  pygame.image.load(sprite('esfera_branca_grande1.png')).convert_alpha()
     big_ball2 =  pygame.image.load(sprite('esfera_branca_grande2.png')).convert_alpha()
+    big_ball3 =  pygame.image.load(sprite('esfera_branca_grande3.png')).convert_alpha()
+
     speed_ball1 =  pygame.image.load(sprite('esfera_brilhante_normal1.png')).convert_alpha()
     speed_ball2 =  pygame.image.load(sprite('esfera_brilhante_normal2.png')).convert_alpha()
+    speed_ball3 =  pygame.image.load(sprite('esfera_brilhante_normal3.png')).convert_alpha()
+
     small_speed_ball1 =  pygame.image.load(sprite('esfera_brilhante_pequena1.png')).convert_alpha()
     small_speed_ball2 =  pygame.image.load(sprite('esfera_brilhante_pequena2.png')).convert_alpha()
+    small_speed_ball3 =  pygame.image.load(sprite('esfera_brilhante_pequena3.png')).convert_alpha()
+
     big_speed_ball1 =  pygame.image.load(sprite('esfera_brilhante_grande1.png')).convert_alpha()
     big_speed_ball2 =  pygame.image.load(sprite('esfera_brilhante_grande2.png')).convert_alpha()
+    big_speed_ball3 =  pygame.image.load(sprite('esfera_brilhante_grande2.png')).convert_alpha()
+
     laser_bolt = escala(pygame.image.load(sprite('Projectile_93.png')).convert_alpha())
     push_proj = escala(pygame.image.load(sprite('Projectile_272.png')).convert_alpha())
+
     smoke_frames = [pygame.image.load(sprite(n)).convert_alpha()
                     for n in ('Projectile_511.png', 'Projectile_512.png', 'Projectile_513.png')]

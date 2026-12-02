@@ -21,7 +21,69 @@ class Ball:
         self.small=False
         self.quick=False
         self.big=False
+        self.interval_animation=200
+        self.last_time=pygame.time.get_ticks()
         self.form=pygame.Rect(self.position.x, self.position.y, self.radius, self.radius)
+        self.actual_sprite=spt.ball1
+        self.index=0
+        self.sprites=[
+            spt.big_speed_ball1,
+            spt.big_speed_ball2,
+            spt.big_speed_ball3,
+            spt.small_speed_ball1,
+            spt.small_speed_ball2,
+            spt.small_speed_ball3,
+            spt.big_ball1,
+            spt.big_ball2,
+            spt.big_ball3,
+            spt.speed_ball1,
+            spt.speed_ball2,
+            spt.speed_ball3,
+            spt.small_ball1,
+            spt.small_ball2,
+            spt.small_ball3,
+            spt.big_ball1,
+            spt.big_ball2,
+            spt.big_ball3,
+            spt.ball1,
+            spt.ball2,
+            spt.ball3
+            ]
+       
+        
+    def animation_ball(self, screen):
+
+        actual_time=pygame.time.get_ticks()
+
+        for _ in range(len(self.sprites)):
+
+            if actual_time - self.last_time >= self.interval_animation:
+                self.index=(self.index + 1)%3
+                self.last_time=actual_time
+
+            if not self.small and self.big and self.quick:
+                self.actual_sprite=self.sprites[self.index+0]
+            
+            elif self.small and not self.big and self.quick:
+                self.actual_sprite=self.sprites[self.index+3]
+            
+            elif self.small and self.big and not self.quick:
+                self.actual_sprite=self.sprites[self.index+6]
+            
+            elif not self.small and not self.big and self.quick:
+                self.actual_sprite=self.sprites[self.index+9]
+            
+            elif self.small and not self.big and not self.quick:
+                self.actual_sprite=self.sprites[self.index+12]
+                
+            elif not self.small and self.big and not self.quick:
+                self.actual_sprite=self.sprites[self.index+15]
+            else:
+                self.actual_sprite=self.sprites[self.index+18]
+            
+            
+        screen.blit(self.actual_sprite, (self.position.x, self.position.y))
+
 
     def update(self, screen):
         superior = 50
@@ -42,33 +104,9 @@ class Ball:
 
         self.form=pygame.Rect(self.position.x, self.position.y, self.radius, self.radius)
 
-    
-        if not self.small and self.big and self.quick:
-            screen.blit(spt.big_speed_ball1, (self.position.x, self.position.y))
-            screen.blit(spt.big_speed_ball2, (self.position.x, self.position.y))
-        elif self.small and not self.big and self.quick:
-            screen.blit(spt.small_speed_ball1, (self.position.x, self.position.y))
-            screen.blit(spt.small_speed_ball2, (self.position.x, self.position.y))
-        elif self.small and self.big and not self.quick:
-            screen.blit(spt.big_ball1, (self.position.x, self.position.y))
-            screen.blit(spt.big_ball2, (self.position.x, self.position.y))
-        elif not self.small and not self.big and self.quick:
-            screen.blit(spt.speed_ball1, (self.position.x, self.position.y))
-            screen.blit(spt.speed_ball2, (self.position.x, self.position.y))
-        elif self.small and not self.big and not self.quick:
-            screen.blit(spt.small_ball1, (self.position.x, self.position.y))
-            screen.blit(spt.small_ball2, (self.position.x, self.position.y))
-        elif not self.small and self.big and not self.quick:
-            screen.blit(spt.big_ball1, (self.position.x, self.position.y))
-            screen.blit(spt.big_ball2, (self.position.x, self.position.y))
-        else:
-            screen.blit(spt.ball1, (self.position.x, self.position.y))
-            screen.blit(spt.ball2, (self.position.x, self.position.y))
+        self.animation_ball(screen)
+                
+            
 
 
-
-
-
-
-        #pygame.draw.ellipse(screen, self.color, self.form)
         
