@@ -21,6 +21,12 @@ campo = criar_campo(cg.LARGURA, cg.ALTURA)
 
 menu = Menu(screen, clock)
 
+game_on=False
+countage=[3,2,1]
+count=1000
+first_count=pygame.time.get_ticks()
+index=-1
+
 ENERGY_GOAL = 3
 ENERGY_BAR_SAVE = 2
 ENERGY_POWER_SHOT = 2
@@ -42,9 +48,12 @@ lock_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "lock
 ball_explosion_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "ball_explosion.wav"))
 small_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "small.wav"))
 save_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "save.wav"))
+c23 = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "23.wav"))
+c1 = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "1.wav"))
+bigball = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "bigball.wav"))
 
 font = pygame.font.SysFont('consolas', 30)
-
+font_count = pygame.font.SysFont('dejavusansmono', 150)
 
 duration_power = 7000  
 
@@ -53,6 +62,7 @@ power_time = 0
 lasers = []
 smokes = []
 smokes.clear()
+
 
 big_bar_orange = pygame.transform.scale(spt.bar_orange, (spt.bar_orange.get_width(), spt.bar_orange.get_height() + 60))
 big_bar_blue = pygame.transform.scale(spt.bar_blue, (spt.bar_blue.get_width(), spt.bar_blue.get_height() + 60))
@@ -343,9 +353,9 @@ def draw_energy(screen, p, x):
     screen.blit(small_font.render(texto, True, cor_texto), (x, y + h + 4))
 
 while running:
+
     menu_option = menu.run()
 
-    
     ball = Ball(cg.BOLA_POS_INICIAL, cg.TELA, cg.BOLA_TAMANHO)
     player1 = player(menu.nome1,cg.JOGADOR_TAMANHO, cg.JOGADOR1_POS, cg.TELA)
     player2 = player(menu.nome2,cg.JOGADOR_TAMANHO, cg.JOGADOR2_POS, cg.TELA, is_player1=False)
@@ -381,8 +391,10 @@ while running:
         
     elif menu_option == 'sair':
         pygame.quit()
-        
+
+    
     while max_points != 0:
+    
         class Power:
             @staticmethod
             def select_power(power_type,activate):
@@ -411,6 +423,7 @@ while running:
 
                     case 'Big_ball':
                         if activate:
+                            bigball.play()
                             GeneralPower.big_ball(main_ball)
                         else:
                             main_ball.radius=cg.BOLA_TAMANHO
@@ -485,6 +498,8 @@ while running:
                                 
                     
         dt = clock.tick(cg.FPS) / 1000
+
+
         
         for event in pygame.event.get():
             if event.type == pygame.KEYDOWN:
@@ -499,22 +514,24 @@ while running:
         
         screen.blit(campo, (0, 0))
 
-        actual_time = pygame.time.get_ticks()
+        if game_on:
 
-        if actual_time - inicial_time >= wait_time:
-            available_powers = [
-                power for power in possible_powers
-                if power not in powers_in_game
-                and EXCLUSIVE.get(power) not in powers_in_game
-            ] if len(powers_in_game) < MAX_POWERS else []
+            actual_time = pygame.time.get_ticks()
 
-            if available_powers:
-                new_power = random.choice(available_powers)
-                Power.select_power(new_power, True)
-                powers_in_game[new_power] = actual_time
+            if actual_time - inicial_time >= wait_time:
+                available_powers = [
+                    power for power in possible_powers
+                    if power not in powers_in_game
+                    and EXCLUSIVE.get(power) not in powers_in_game
+                ] if len(powers_in_game) < MAX_POWERS else []
 
-            inicial_time = actual_time
-            wait_time = random.choice([2000, 3000, 4000, 5000])
+                if available_powers:
+                    new_power = random.choice(available_powers)
+                    Power.select_power(new_power, True)
+                    powers_in_game[new_power] = actual_time
+
+                inicial_time = actual_time
+                wait_time = random.choice([2000, 3000, 4000, 5000])
 
         screen.blit(pick_bar(player1, spt.bar_orange, spt.small_bar_orange, big_bar_orange), (player1.position.x, player1.position.y))
         
@@ -540,21 +557,36 @@ while running:
             p.update(dt, screen)
             colidir(main_ball, p)
             p.speed = vel_bola
-        
-        for ball in balls_in_game[:]:
-            
-            ball.update(screen)
-            if ball==main_ball:
-                if scored(ball, player1, player2):
-                    point_sound.play()
-                    balls_in_game.remove(ball)
-                    balls_in_game.append(Ball(cg.BOLA_POS_INICIAL, cg.TELA, cg.BOLA_TAMANHO))
-                    main_ball=balls_in_game[-1]
-                   
-            else:
-                if false_scored_extra_balls(ball):
-                    balls_in_game.remove(ball)
 
+        second_count=pygame.time.get_ticks()
+
+        for ball in balls_in_game[:]:
+            if game_on:
+                ball.update(screen)
+                if ball==main_ball:
+                    if scored(ball, player1, player2):
+                        point_sound.play()
+                        balls_in_game.remove(ball)
+                        balls_in_game.append(Ball(cg.BOLA_POS_INICIAL, cg.TELA, cg.BOLA_TAMANHO))
+                        main_ball=balls_in_game[-1]
+                    
+                else:
+                    if false_scored_extra_balls(ball):
+                        balls_in_game.remove(ball)
+            else:
+                screen.blit(font_count.render(f'{countage[index]}', True, (255,255,255)), [(cg.LARGURA//2)-45, (cg.ALTURA//2)-60])
+
+                if second_count - first_count >= count:
+                    if index==2:
+                        c1.play()
+                    else:
+                        c23.play()
+                    index+=1
+                    first_count=second_count
+
+                if index>2:
+                    game_on=True
+                    
 
 
         update_lasers(dt)
@@ -568,6 +600,8 @@ while running:
             player1.score = 0
             player2.score = 0
             max_points = 0
+            game_on=False
+            index=-1
             
         if keys[pygame.K_ESCAPE]:
             it_is_over = Game_over(screen, clock, winner)
@@ -575,17 +609,18 @@ while running:
             player1.score = 0
             player2.score = 0
             max_points = 0
+            game_on=False
+            index=-1
             
-        
-        
-        
+    
         # pygame.draw.line(screen, (255,255,255), (0, 50), (1280, 50), 4)
         screen.blit(font.render(f'{player2.score}', True, (255,255,255)), [(cg.LARGURA//2)+30, 15])
         screen.blit(font.render(f'{player1.score}', True, (255,255,255)), [(cg.LARGURA//2)-40, 15])
         draw_energy(screen, player1, 20)
         draw_energy(screen, player2, cg.LARGURA - 220)
-        
+
         
         pygame.display.flip()
+
 
 pygame.quit()
