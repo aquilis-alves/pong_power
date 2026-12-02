@@ -8,6 +8,15 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 def sprite(nome):
     return os.path.join(BASE_DIR, "assets", "sprites", nome)
 
+LASER_SCALE = 2
+
+def escala(img):
+    return pygame.transform.scale(img, (img.get_width() * LASER_SCALE, img.get_height() * LASER_SCALE))
+
+def cortar_frames(sheet, n):
+    h = sheet.get_height() // n
+    return [escala(sheet.subsurface((0, i * h, sheet.get_width(), h))) for i in range(n)]
+
 
 class Sprites:
     screen = pygame.display.get_surface() or pygame.display.set_mode(cg.TELA)
@@ -33,8 +42,7 @@ class Sprites:
     small_speed_ball2 =  pygame.image.load(sprite('esfera_brilhante_pequena2.png')).convert_alpha()
     big_speed_ball1 =  pygame.image.load(sprite('esfera_brilhante_grande1.png')).convert_alpha()
     big_speed_ball2 =  pygame.image.load(sprite('esfera_brilhante_grande2.png')).convert_alpha()
-
-  
-    
-    #save_bar = pygame.Surface((15, cg.JOGADOR_TAMANHO))
-    #save_bar.fill((0, 255, 120))
+    laser_bolt = escala(pygame.image.load(sprite('Projectile_93.png')).convert_alpha())
+    push_proj = escala(pygame.image.load(sprite('Projectile_272.png')).convert_alpha())
+    smoke_frames = [pygame.image.load(sprite(n)).convert_alpha()
+                    for n in ('Projectile_511.png', 'Projectile_512.png', 'Projectile_513.png')]
