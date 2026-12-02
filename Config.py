@@ -4,7 +4,7 @@ class Config:
     ALTURA = 720
     TELA = (LARGURA, ALTURA)
     FPS = 120
-    COR_FUNDO = "black"
+    COR_FUNDO = 'black'
 
     # Bola
     BOLA_TAMANHO = 30

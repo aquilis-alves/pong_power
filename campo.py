@@ -1,7 +1,7 @@
 import pygame
 
 def criar_campo(largura, altura, topo=50, margem=20,
-                cor_fundo="black", cor_linha=(40, 40, 40), espessura=3):
+                cor_fundo=(0,0,60), cor_linha=(60, 60, 60), espessura=3):
     surf = pygame.Surface((largura, altura))
     surf.fill(cor_fundo)
 
