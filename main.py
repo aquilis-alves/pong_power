@@ -10,18 +10,20 @@ from menu import Menu
 import random
 from Sprites import Sprites as spt
 from extra_bar import Extra_bar
-
+from campo import criar_campo
 
 pygame.init()
 screen = pygame.display.set_mode(cg.TELA)
 clock = pygame.time.Clock()
 running = True
 
+campo = criar_campo(cg.LARGURA, cg.ALTURA)
+
 menu = Menu(screen, clock)
 
-ENERGY_GOAL = 30
-ENERGY_BAR_SAVE = 20
-ENERGY_POWER_SHOT = 20
+ENERGY_GOAL = 3
+ENERGY_BAR_SAVE = 2
+ENERGY_POWER_SHOT = 2
 POWER_SHOT_SPEED = 5
 MAX_BALL_SPEED = 10
 MAX_POWERS = 3
@@ -262,8 +264,8 @@ SPECIALS = ['Freeze_enemy', 'Big_bar', 'Push_laser', 'Ball_lasers']
 SPECIAL_INFO = {
     'Freeze_enemy': ('CONGELAR', (0, 255, 255)),
     'Big_bar':      ('BARRA GRANDE', (255, 165, 0)),
-    'Push_laser':   ('LASER EMPURRA', (255, 0, 255)),
-    'Ball_lasers':  ('LASERS NA BOLA', (0, 255, 120)),
+    'Push_laser':   ('EMPURRA', (255, 0, 255)),
+    'Ball_lasers':  ('DARDOS', (0, 255, 120)),
 }
 
 small_font = pygame.font.SysFont('consolas,dejavusansmono,liberationmono,monospace', 16)
@@ -279,7 +281,7 @@ def activate_special(p):
     
     match special:
         case 'Freeze_enemy':
-            enemy.frozen_timer = 2.0
+            enemy.frozen_timer = 1.5
         case 'Big_bar':
             p.big_timer = 5.0
         case 'Push_laser':
@@ -332,7 +334,7 @@ def draw_energy(screen, p, x):
 
     nome, cor_poder = SPECIAL_INFO[p.next_special]
     if p.special_ready:
-        texto = f'[{pygame.key.name(p.k_special).upper()}] {nome}'
+        texto = f'{nome}'
         cor_texto = cor_poder
     else:
         texto = nome
@@ -341,8 +343,6 @@ def draw_energy(screen, p, x):
     screen.blit(small_font.render(texto, True, cor_texto), (x, y + h + 4))
 
 while running:
-
-
     menu_option = menu.run()
 
     
@@ -497,8 +497,7 @@ while running:
                 running = False
                     
         
-        screen.fill(cg.COR_FUNDO)
-        pygame.draw.rect(screen, (50, 50, 50), pygame.Rect((cg.LARGURA // 2), 0, 5, cg.ALTURA))
+        screen.blit(campo, (0, 0))
 
         actual_time = pygame.time.get_ticks()
 
@@ -579,11 +578,13 @@ while running:
             
         
         
-        pygame.draw.line(screen, (255,255,255), (0, 50), (1280, 50), 4)
+        
+        # pygame.draw.line(screen, (255,255,255), (0, 50), (1280, 50), 4)
         screen.blit(font.render(f'{player2.score}', True, (255,255,255)), [(cg.LARGURA//2)+30, 15])
         screen.blit(font.render(f'{player1.score}', True, (255,255,255)), [(cg.LARGURA//2)-40, 15])
         draw_energy(screen, player1, 20)
         draw_energy(screen, player2, cg.LARGURA - 220)
+        
         
         pygame.display.flip()
 
