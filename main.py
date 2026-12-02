@@ -543,6 +543,7 @@ while running:
             p.speed = vel_bola
         
         for ball in balls_in_game[:]:
+            
             ball.update(screen)
             if ball==main_ball:
                 if scored(ball, player1, player2):
@@ -550,9 +551,12 @@ while running:
                     balls_in_game.remove(ball)
                     balls_in_game.append(Ball(cg.BOLA_POS_INICIAL, cg.TELA, cg.BOLA_TAMANHO))
                     main_ball=balls_in_game[-1]
+                   
             else:
                 if false_scored_extra_balls(ball):
                     balls_in_game.remove(ball)
+
+
 
         update_lasers(dt)
         update_smokes(dt)
