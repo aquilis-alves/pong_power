@@ -54,7 +54,7 @@ bigball = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "bigball
 random_direction_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "random_direction.wav"))
 stop_ball_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "stop_ball.wav"))
 
-font = pygame.font.SysFont('consolas', 30)
+font = pygame.font.SysFont('consolas', 25)
 font_count = pygame.font.SysFont('dejavusansmono', 150)
 
 duration_power = 7000  
@@ -84,15 +84,17 @@ def false_scored_extra_balls(ball):
     return False
     
 def scored(ball, player1, player2):
-    if ball.position.x > cg.LARGURA:
+    if ball.form.centerx - ball.radius > cg.LARGURA:
         player1.score += 1
         player1.add_energy(ENERGY_GOAL)
         return True
     
-    elif ball.position.x < 0:
+    elif ball.form.centerx + ball.radius < 0:
         player2.score += 1
         player2.add_energy(ENERGY_GOAL)
         return True
+    
+    return False
         
 def limit_speed(ball):
     v = pygame.Vector2(ball.speed)
@@ -485,9 +487,9 @@ while running:
                             b.color = (255, 255, 0)
                     case 'Lock_player1' | 'Lock_player2':
                         for player_locked in PlayerPower.players_with_lock_debuff:
-                            pygame.draw.line(screen, (255,100,100), (player_locked.form.centerx-2, cg.ALTURA), (player_locked.form.centerx-2, 50), 1)
-                            pygame.draw.line(screen, (255,0,0), (player_locked.form.centerx, cg.ALTURA), (player_locked.form.centerx, 50), 1)
-                            pygame.draw.line(screen, (255,100,100), (player_locked.form.centerx+2, cg.ALTURA), (player_locked.form.centerx+2, 50), 1)
+                            pygame.draw.line(screen, (255,100,100), (player_locked.form.centerx-2, cg.ALTURA), (player_locked.form.centerx-2, 50), 2)
+                            pygame.draw.line(screen, (255,0,0), (player_locked.form.centerx, cg.ALTURA), (player_locked.form.centerx, 50), 3)
+                            pygame.draw.line(screen, (255,100,100), (player_locked.form.centerx+2, cg.ALTURA), (player_locked.form.centerx+2, 50), 2)
 
 
                     case 'Extra_bar1' | 'Extra_bar2':
@@ -636,7 +638,10 @@ while running:
         screen.blit(font.render(f'{player2.score}', True, (255,255,255)), [(cg.LARGURA//2)+30, 15])
         screen.blit(font.render(f'{player1.score}', True, (255,255,255)), [(cg.LARGURA//2)-40, 15])
         screen.blit(font.render(f'{player2.nome}', True, (255,255,255)), [(cg.LARGURA//2)+150, 15])
-        screen.blit(font.render(f'{player1.nome}', True, (255,255,255)), [(cg.LARGURA//2)-300, 15])
+        screen.blit(font.render(f'{player1.nome}', True, (255,255,255)), [(cg.LARGURA//2)-370, 15])
+        pygame.draw.rect(screen, (242, 133, 0), ((cg.LARGURA//2)-380, 8, 230, 40), 3)
+        pygame.draw.rect(screen, (0, 100, 255), ((cg.LARGURA//2)+140, 8, 230, 40), 3)
+       
         draw_energy(screen, player1, 20)
         draw_energy(screen, player2, cg.LARGURA - 220)
 

@@ -5,7 +5,7 @@ from Config import Config as cg
 from Sprites import Sprites as spt
 
 class Ball:
-    speed_XY=[2,-2]
+    speed_XY=[1,-1]
     
     pygame.mixer.init()
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
