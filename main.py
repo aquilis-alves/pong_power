@@ -27,6 +27,8 @@ count=1000
 first_count=pygame.time.get_ticks()
 index=-1
 
+random_direction_speeds=(2,-2,3,-3, 4,-4)
+
 ENERGY_GOAL = 3
 ENERGY_BAR_SAVE = 2
 ENERGY_POWER_SHOT = 2
@@ -53,6 +55,7 @@ c1 = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "1.wav"))
 bigball = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "bigball.wav"))
 random_direction_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "random_direction.wav"))
 stop_ball_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "stop_ball.wav"))
+gold_knife_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "gold_knife.wav"))
 
 font = pygame.font.SysFont('consolas', 25)
 font_count = pygame.font.SysFont('dejavusansmono', 150)
@@ -332,7 +335,7 @@ def update_lasers(dt):
                     nova_dir = laser.dir.rotate(random.uniform(-20, 20))
                     b.speed[0] = nova_dir.x * nova_vel
                     b.speed[1] = nova_dir.y * nova_vel
-                    save_sound.play()
+                    gold_knife_sound.play()
                     hit = True
                     break
 
@@ -475,8 +478,7 @@ while running:
                             GeneralPower.random_direction(main_ball)
                         else:
                             random_direction_sound.play()
-                            speeds=(2,-2,3,-3, 4,-4, 5, -5)
-                            main_ball.speed=[random.choice(speeds), random.choice(speeds)]
+                            main_ball.speed=[random.choice(random_direction_speeds), random.choice(random_direction_speeds)]
                         
             @staticmethod
             def manage_powers(power_type):
