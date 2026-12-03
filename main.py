@@ -51,6 +51,8 @@ save_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "save
 c23 = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "23.wav"))
 c1 = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "1.wav"))
 bigball = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "bigball.wav"))
+random_direction_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "random_direction.wav"))
+stop_ball_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "stop_ball.wav"))
 
 font = pygame.font.SysFont('consolas', 30)
 font_count = pygame.font.SysFont('dejavusansmono', 150)
@@ -367,7 +369,7 @@ while running:
     balls_in_game=[ball]
     main_ball=balls_in_game[0]
     possible_powers=['Fast_ball','Lock_player1','Lock_player2','Small_ball','Small_player1','Small_player2', 'Many_balls','Big_ball',
-                     'Extra_bar1', 'Extra_bar2']
+                     'Extra_bar1', 'Extra_bar2', 'Random_direction']
     powers_in_game={}
     power_targets = {}
     extra_bars=[]
@@ -433,7 +435,7 @@ while running:
                         if activate:
                             ball_explosion_sound.play()
                             plus_balls=GeneralPower.many_balls()
-                            for i in range(plus_balls):
+                            for _ in range(plus_balls):
                                 balls_in_game.append(Ball((main_ball.position.x, main_ball.position.y), cg.TELA, cg.BOLA_TAMANHO))
                                 balls_in_game[-1].radius=main_ball.radius
                                 balls_in_game[-1].color=main_ball.color
@@ -464,6 +466,15 @@ while running:
                             extra_bars.append((PlayerPower.extra_bar(player1, player2)))
                         else:
                             extra_bars.pop(0)
+
+                    case 'Random_direction':
+                        if activate:
+                            stop_ball_sound.play()
+                            GeneralPower.random_direction(main_ball)
+                        else:
+                            random_direction_sound.play()
+                            speeds=(2,-2,3,-3, 4,-4, 5, -5)
+                            main_ball.speed=[random.choice(speeds), random.choice(speeds)]
                         
             @staticmethod
             def manage_powers(power_type):
@@ -474,9 +485,9 @@ while running:
                             b.color = (255, 255, 0)
                     case 'Lock_player1' | 'Lock_player2':
                         for player_locked in PlayerPower.players_with_lock_debuff:
-                            pygame.draw.line(screen, (255,100,100), (player_locked.position.x-2, cg.ALTURA), (player_locked.position.x-2, 50), 2)
-                            pygame.draw.line(screen, (255,0,0), (player_locked.position.x, cg.ALTURA), (player_locked.position.x, 50), 2)
-                            pygame.draw.line(screen, (255,100,100), (player_locked.position.x+2, cg.ALTURA), (player_locked.position.x+2, 50), 2)
+                            pygame.draw.line(screen, (255,100,100), (player_locked.form.centerx-2, cg.ALTURA), (player_locked.form.centerx-2, 50), 1)
+                            pygame.draw.line(screen, (255,0,0), (player_locked.form.centerx, cg.ALTURA), (player_locked.form.centerx, 50), 1)
+                            pygame.draw.line(screen, (255,100,100), (player_locked.form.centerx+2, cg.ALTURA), (player_locked.form.centerx+2, 50), 1)
 
 
                     case 'Extra_bar1' | 'Extra_bar2':
@@ -495,6 +506,12 @@ while running:
                                 main_ball.speed[1] *= -1
                                 owner = player1 if extra.form.centerx < cg.LARGURA // 2 else player2
                                 owner.add_energy(ENERGY_BAR_SAVE)
+
+                    case 'Random_direction':
+                        
+                        pygame.draw.circle(screen, (0,200, 255), (main_ball.form.centerx, main_ball.form.centery), main_ball.radius//2+3, 40)
+                        
+
                                 
                     
         dt = clock.tick(cg.FPS) / 1000
@@ -542,9 +559,7 @@ while running:
                 pygame.draw.rect(screen, (0, 255, 255), p.form, 2)
 
         for power, start_time in list(powers_in_game.items()):
-
             Power.manage_powers(power)
-
             if actual_time - start_time >= duration_power:
                 Power.select_power(power, False)
 
@@ -569,6 +584,10 @@ while running:
                         balls_in_game.remove(ball)
                         balls_in_game.append(Ball(cg.BOLA_POS_INICIAL, cg.TELA, cg.BOLA_TAMANHO))
                         main_ball=balls_in_game[-1]
+                        ball.quik=False
+                        ball.small=False
+                        ball.big=False
+                
                     
                 else:
                     if false_scored_extra_balls(ball):
@@ -616,6 +635,8 @@ while running:
         # pygame.draw.line(screen, (255,255,255), (0, 50), (1280, 50), 4)
         screen.blit(font.render(f'{player2.score}', True, (255,255,255)), [(cg.LARGURA//2)+30, 15])
         screen.blit(font.render(f'{player1.score}', True, (255,255,255)), [(cg.LARGURA//2)-40, 15])
+        screen.blit(font.render(f'{player2.nome}', True, (255,255,255)), [(cg.LARGURA//2)+150, 15])
+        screen.blit(font.render(f'{player1.nome}', True, (255,255,255)), [(cg.LARGURA//2)-300, 15])
         draw_energy(screen, player1, 20)
         draw_energy(screen, player2, cg.LARGURA - 220)
 

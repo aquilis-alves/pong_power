@@ -4,6 +4,9 @@ from Config import Config as cg
 from extra_bar import Extra_bar
 
 class GeneralPower:
+
+   
+
     @staticmethod
     def speed_ball(ball):
         ball.speed[0] *= 2
@@ -24,6 +27,12 @@ class GeneralPower:
     def big_ball(ball):
         ball.radius += 15
         ball.big=True
+
+    def random_direction(ball):
+        ball.speed[0]*=0.08
+        ball.speed[1]*=0.08
+        GeneralPower.time_random=pygame.time.get_ticks()
+
 
         
 class PlayerPower:
