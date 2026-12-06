@@ -2,8 +2,6 @@ import pygame
 from Config import Config as cg
 from Ball import Ball
 
-
-
 class Menu:
 
     """Menu navegável por teclado e mouse.
@@ -145,6 +143,7 @@ class Menu:
     def run(self):
         self.selecionado = 0
   
+        
         while True:
             for event in pygame.event.get():
               
@@ -155,7 +154,9 @@ class Menu:
                     if self._editar_nomes():
                         return resultado
                     break           
-                return resultado    
+                return resultado 
+               
+
             self.draw()
             self.clock.tick(cg.FPS)
 

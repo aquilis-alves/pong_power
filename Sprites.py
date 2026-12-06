@@ -27,6 +27,7 @@ class Sprites:
     small_bar_blue = pygame.image.load(sprite('azul_barra_pequena.png')).convert_alpha()
     small_bar_orange = pygame.image.load(sprite('laranja_barra_pequena.png')).convert_alpha()
     save_bar = pygame.image.load(sprite('save_bar.png')).convert_alpha()
+    atention_extra_bar=pygame.image.load(sprite('barra_atencao.png')).convert_alpha()
 
 
     #ball sprites

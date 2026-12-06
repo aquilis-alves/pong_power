@@ -363,6 +363,7 @@ while running:
 
     menu_option = menu.run()
 
+    
     ball = Ball(cg.BOLA_POS_INICIAL, cg.TELA, cg.BOLA_TAMANHO)
     player1 = player(menu.nome1,cg.JOGADOR_TAMANHO, cg.JOGADOR1_POS, cg.TELA)
     player2 = player(menu.nome2,cg.JOGADOR_TAMANHO, cg.JOGADOR2_POS, cg.TELA, is_player1=False)
@@ -374,10 +375,11 @@ while running:
     balls_in_game=[ball]
     main_ball=balls_in_game[0]
     possible_powers=['Fast_ball','Lock_player1','Lock_player2','Small_ball','Small_player1','Small_player2', 'Many_balls','Big_ball',
-                     'Extra_bar1', 'Extra_bar2', 'Random_direction']
+                     'Extra_bar1', 'Extra_bar2', 'Random_direction', 'Atention_bar1','Atention_bar2']
     powers_in_game={}
     power_targets = {}
     extra_bars=[]
+    atention_bars=[]
     PlayerPower.players_with_lock_debuff.clear()
     PlayerPower.players_small_debuff.clear()
     lasers = []
@@ -403,6 +405,7 @@ while running:
     while max_points != 0:
     
         class Power:
+           
             @staticmethod
             def select_power(power_type,activate):
                 match power_type:
@@ -438,17 +441,24 @@ while running:
 
                     case 'Many_balls':
                         if activate:
+                            
                             ball_explosion_sound.play()
                             plus_balls=GeneralPower.many_balls()
                             for _ in range(plus_balls):
                                 balls_in_game.append(Ball((main_ball.position.x, main_ball.position.y), cg.TELA, cg.BOLA_TAMANHO))
                                 balls_in_game[-1].radius=main_ball.radius
                                 balls_in_game[-1].color=main_ball.color
-                                balls_in_game[-1].speed[0]-=abs(random.choice([1,1.1,1.3,1.5]))                
-                                balls_in_game[-1].speed[1]-=abs(random.choice([1,1.1,1.3,1.5]))                
+                                extra_ball_speed=[1,-1,2,-2,3,-3]
+                                balls_in_game[-1].speed=[random.choice(extra_ball_speed), random.choice(extra_ball_speed)]           
                         else:
                             pass
 
+                    case 'Atention_bar1' | 'Atention_bar2':
+                        if activate:
+                            atention_bars.append(GeneralPower.extra_bar_atention())
+                        else:
+                            atention_bars.pop(0)
+                            
                     case 'Small_player1' | 'Small_player2':
                         if activate:
                             small_sound.play()
@@ -506,10 +516,23 @@ while running:
                             if main_ball.form.colliderect(extra.form) and now - getattr(extra, 'last_hit', 0) > 300:
                                 extra.last_hit = now
                                 save_sound.play()
-                                main_ball.speed[0] *= -1
-                                main_ball.speed[1] *= -1
+                                main_ball.speed=[main_ball.speed[0]*-1, main_ball.speed[1]*-1]
                                 owner = player1 if extra.form.centerx < cg.LARGURA // 2 else player2
                                 owner.add_energy(ENERGY_BAR_SAVE)
+
+                    case 'Atention_bar1' | 'Atention_bar2':
+                        for atention_bar in atention_bars:
+                            screen.blit(spt.atention_extra_bar, (atention_bar.form.x, atention_bar.form.y))
+                            if atention_bar.form.right < 0 or atention_bar.form.left > 1280:
+                                atention_bar.speed *= -1
+
+                            atention_bar.form.x += atention_bar.speed
+
+                            if main_ball.form.colliderect(atention_bar.form):
+                                main_ball.speed=[(main_ball.speed[0]*-1)*0.5, (main_ball.speed[1]*-1)*0.5]
+
+
+                    
 
                     case 'Random_direction':
                         
@@ -577,9 +600,12 @@ while running:
             colidir(main_ball, p)
             p.speed = vel_bola
 
+        
         second_count=pygame.time.get_ticks()
 
+
         for ball in balls_in_game[:]:
+            
             if game_on:
                 ball.update(screen)
                 if ball==main_ball:
@@ -596,6 +622,7 @@ while running:
                 else:
                     if false_scored_extra_balls(ball):
                         balls_in_game.remove(ball)
+                    
             else:
                 screen.blit(font_count.render(f'{countage[index]}', True, (255,255,255)), [(cg.LARGURA//2)-45, (cg.ALTURA//2)-60])
 
