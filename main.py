@@ -523,13 +523,13 @@ while running:
                     case 'Atention_bar1' | 'Atention_bar2':
                         for atention_bar in atention_bars:
                             screen.blit(spt.atention_extra_bar, (atention_bar.form.x, atention_bar.form.y))
-                            if atention_bar.form.right < 0 or atention_bar.form.left > 1280:
+                            if atention_bar.form.left < 0 or atention_bar.form.right > 1280:
                                 atention_bar.speed *= -1
 
                             atention_bar.form.x += atention_bar.speed
 
                             if main_ball.form.colliderect(atention_bar.form):
-                                main_ball.speed=[(main_ball.speed[0]*-1)*0.5, (main_ball.speed[1]*-1)*0.5]
+                                main_ball.speed=[0, 0]
 
 
                     
