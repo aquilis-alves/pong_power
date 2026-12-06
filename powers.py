@@ -35,7 +35,7 @@ class GeneralPower:
 
     @staticmethod
     def extra_bar_atention():
-        place=random.choice([[cg.LARGURA//2,70],[cg.LARGURA//2, 680]])
+        place=random.choice([[cg.LARGURA//2,70],[cg.LARGURA//2, 660]])
         return Atention_bar(pygame.Rect(place[0], place[1], cg.JOGADOR_TAMANHO, 15))
 
         
