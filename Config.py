@@ -22,3 +22,14 @@ class Config:
     AMARELO = (255, 255, 0)
     AZUL=(0,50,190)
     BLACK=(0,0,0)
+    
+    # poderes
+    ENERGY_GOAL = 3
+    ENERGY_BAR_SAVE = 2
+    ENERGY_POWER_SHOT = 2
+    POWER_SHOT_SPEED = 5
+    MAX_BALL_SPEED = 10
+    MAX_POWERS = 3
+    LASER_SPREAD_PUSH = 4
+    LASER_SPREAD_BALL = 4
+    DEBUG_HITBOX = False

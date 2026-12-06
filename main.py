@@ -30,16 +30,6 @@ index=-1
 
 random_direction_speeds=(2,-2,3,-3, 4,-4)
 
-ENERGY_GOAL = 3
-ENERGY_BAR_SAVE = 2
-ENERGY_POWER_SHOT = 2
-POWER_SHOT_SPEED = 5
-MAX_BALL_SPEED = 10
-MAX_POWERS = 3
-LASER_SPREAD_PUSH = 4
-LASER_SPREAD_BALL = 4
-DEBUG_HITBOX = False
-
 EXCLUSIVE = {'Small_ball': 'Big_ball', 'Big_ball': 'Small_ball'}
 
 font = pygame.font.SysFont('consolas', 25)
@@ -74,20 +64,20 @@ def false_scored_extra_balls(ball):
 def scored(ball, player1, player2):
     if ball.form.centerx - ball.radius > cg.LARGURA:
         player1.score += 1
-        player1.add_energy(ENERGY_GOAL)
+        player1.add_energy(cg.ENERGY_GOAL)
         return True
     
     elif ball.form.centerx + ball.radius < 0:
         player2.score += 1
-        player2.add_energy(ENERGY_GOAL)
+        player2.add_energy(cg.ENERGY_GOAL)
         return True
     
     return False
         
 def limit_speed(ball):
     v = pygame.Vector2(ball.speed)
-    if v.length() > MAX_BALL_SPEED:
-        v.scale_to_length(MAX_BALL_SPEED)
+    if v.length() > cg.MAX_BALL_SPEED:
+        v.scale_to_length(cg.MAX_BALL_SPEED)
         ball.speed[0], ball.speed[1] = v.x, v.y
 
 def colidir(ball, p):
@@ -95,8 +85,8 @@ def colidir(ball, p):
     if not ball.form.colliderect(p.form):
         return
     
-    if pygame.Vector2(ball.speed).length() >= POWER_SHOT_SPEED:
-        p.add_energy(ENERGY_POWER_SHOT)
+    if pygame.Vector2(ball.speed).length() >= cg.POWER_SHOT_SPEED:
+        p.add_energy(cg.ENERGY_POWER_SHOT)
     
     sobre_x = min(ball.form.right, p.form.right) - max(ball.form.left, p.form.left)
     sobre_y = min(ball.form.bottom, p.form.bottom) - max(ball.form.top, p.form.top)
@@ -203,7 +193,7 @@ class Laser:
         if self.kind == 'push':
             img = pygame.transform.rotate(img, self.spin)
         screen.blit(img, img.get_rect(center=(round(self.pos.x), round(self.pos.y))))
-        if DEBUG_HITBOX:
+        if cg.DEBUG_HITBOX:
             pygame.draw.rect(screen, (255, 255, 255), self.rect, 1)
 
     def off_screen(self):
@@ -287,10 +277,10 @@ def activate_special(p):
         case 'Big_bar':
             p.big_timer = 5.0
         case 'Push_laser':
-            lasers.append(Laser(p, 'push', enemy, LASER_SPREAD_PUSH))
+            lasers.append(Laser(p, 'push', enemy, cg.LASER_SPREAD_PUSH))
         case 'Ball_lasers':
             for i in range(3):
-                lasers.append(Laser(p, 'ball', main_ball, LASER_SPREAD_BALL, delay=i * 0.25))
+                lasers.append(Laser(p, 'ball', main_ball, cg.LASER_SPREAD_BALL, delay=i * 0.25))
 
     roll_special(p)
     
@@ -316,7 +306,7 @@ def update_lasers(dt):
         else:
             for b in balls_in_game:
                 if laser.rect.colliderect(b.form):
-                    nova_vel = min(pygame.Vector2(b.speed).length() * 1.2, MAX_BALL_SPEED)
+                    nova_vel = min(pygame.Vector2(b.speed).length() * 1.2, cg.MAX_BALL_SPEED)
                     nova_dir = laser.dir.rotate(random.uniform(-20, 20))
                     b.speed[0] = nova_dir.x * nova_vel
                     b.speed[1] = nova_dir.y * nova_vel
@@ -503,7 +493,7 @@ while running:
                                 sounds.save_sound.play()
                                 main_ball.speed=[main_ball.speed[0]*-1, main_ball.speed[1]*-1]
                                 owner = player1 if extra.form.centerx < cg.LARGURA // 2 else player2
-                                owner.add_energy(ENERGY_BAR_SAVE)
+                                owner.add_energy(cg.ENERGY_BAR_SAVE)
 
                     case 'Atention_bar1' | 'Atention_bar2':
                         for atention_bar in atention_bars:
@@ -553,7 +543,7 @@ while running:
                     power for power in possible_powers
                     if power not in powers_in_game
                     and EXCLUSIVE.get(power) not in powers_in_game
-                ] if len(powers_in_game) < MAX_POWERS else []
+                ] if len(powers_in_game) < cg.MAX_POWERS else []
 
                 if available_powers:
                     new_power = random.choice(available_powers)
