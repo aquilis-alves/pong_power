@@ -11,6 +11,7 @@ import random
 from Sprites import Sprites as spt
 from extra_bar import Extra_bar
 from campo import criar_campo
+from Sounds import sounds
 
 pygame.init()
 screen = pygame.display.set_mode(cg.TELA)
@@ -40,22 +41,6 @@ LASER_SPREAD_BALL = 4
 DEBUG_HITBOX = False
 
 EXCLUSIVE = {'Small_ball': 'Big_ball', 'Big_ball': 'Small_ball'}
-
-# sounds 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
-hit_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "hit_1.wav"))
-point_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "point_1.wav"))
-lock_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "lock_player.wav"))
-ball_explosion_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "ball_explosion.wav"))
-small_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "small.wav"))
-save_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "save.wav"))
-c23 = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "23.wav"))
-c1 = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "1.wav"))
-bigball = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "bigball.wav"))
-random_direction_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "random_direction.wav"))
-stop_ball_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "stop_ball.wav"))
-gold_knife_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "gold_knife.wav"))
 
 font = pygame.font.SysFont('consolas', 25)
 font_count = pygame.font.SysFont('dejavusansmono', 150)
@@ -118,7 +103,7 @@ def colidir(ball, p):
 
     if sobre_x < sobre_y:
        
-        hit_sound.play()
+        sounds.hit_sound.play()
         
         if ball.form.centerx < p.form.centerx:
             ball.position.x = p.form.left - ball.radius
@@ -128,7 +113,7 @@ def colidir(ball, p):
             ball.speed[0] = abs(ball.speed[0] + p.speed.x * 0.01)
     else:
         # batida em cima ou embaixo da barra
-        hit_sound.play()
+        sounds.hit_sound.play()
         
         if ball.form.centery < p.form.centery:
             ball.position.y = p.form.top - ball.radius
@@ -325,7 +310,7 @@ def update_lasers(dt):
                 back = -1 if enemy.is_player1 else 1
                 vertical = 1 if laser.rect.centery < enemy.form.centery else -1
                 enemy.push(pygame.Vector2(back * 800, vertical * 1000), 0.15)
-                ball_explosion_sound.play()
+                sounds.ball_explosion_sound.play()
                 spawn_smoke(*laser.rect.center)
                 hit = True
         else:
@@ -335,7 +320,7 @@ def update_lasers(dt):
                     nova_dir = laser.dir.rotate(random.uniform(-20, 20))
                     b.speed[0] = nova_dir.x * nova_vel
                     b.speed[1] = nova_dir.y * nova_vel
-                    gold_knife_sound.play()
+                    sounds.gold_knife_sound.play()
                     hit = True
                     break
 
@@ -433,7 +418,7 @@ while running:
 
                     case 'Big_ball':
                         if activate:
-                            bigball.play()
+                            sounds.bigball.play()
                             GeneralPower.big_ball(main_ball)
                         else:
                             main_ball.radius=cg.BOLA_TAMANHO
@@ -442,7 +427,7 @@ while running:
                     case 'Many_balls':
                         if activate:
                             
-                            ball_explosion_sound.play()
+                            sounds.ball_explosion_sound.play()
                             plus_balls=GeneralPower.many_balls()
                             for _ in range(plus_balls):
                                 balls_in_game.append(Ball((main_ball.position.x, main_ball.position.y), cg.TELA, cg.BOLA_TAMANHO))
@@ -461,7 +446,7 @@ while running:
                             
                     case 'Small_player1' | 'Small_player2':
                         if activate:
-                            small_sound.play()
+                            sounds.small_sound.play()
                             PlayerPower.small_player(player1, player2)
                         else:
                             if PlayerPower.players_small_debuff:
@@ -470,7 +455,7 @@ while running:
                             
                     case 'Lock_player1' | 'Lock_player2':
                         if activate:
-                            lock_sound.play()
+                            sounds.lock_sound.play()
                             PlayerPower.lock_player(player1, player2)
                         else:
                             if PlayerPower.players_with_lock_debuff:
@@ -484,10 +469,10 @@ while running:
 
                     case 'Random_direction':
                         if activate:
-                            stop_ball_sound.play()
+                            sounds.stop_ball_sound.play()
                             GeneralPower.random_direction(main_ball)
                         else:
-                            random_direction_sound.play()
+                            sounds.random_direction_sound.play()
                             main_ball.speed=[random.choice(random_direction_speeds), random.choice(random_direction_speeds)]
                         
             @staticmethod
@@ -515,7 +500,7 @@ while running:
 
                             if main_ball.form.colliderect(extra.form) and now - getattr(extra, 'last_hit', 0) > 300:
                                 extra.last_hit = now
-                                save_sound.play()
+                                sounds.save_sound.play()
                                 main_ball.speed=[main_ball.speed[0]*-1, main_ball.speed[1]*-1]
                                 owner = player1 if extra.form.centerx < cg.LARGURA // 2 else player2
                                 owner.add_energy(ENERGY_BAR_SAVE)
@@ -529,6 +514,7 @@ while running:
                             atention_bar.form.x += atention_bar.speed
 
                             if main_ball.form.colliderect(atention_bar.form):
+                                sounds.atention.play()
                                 main_ball.speed=[0, 0]
 
 
@@ -610,7 +596,7 @@ while running:
                 ball.update(screen)
                 if ball==main_ball:
                     if scored(ball, player1, player2):
-                        point_sound.play()
+                        sounds.point_sound.play()
                         balls_in_game.remove(ball)
                         balls_in_game.append(Ball(cg.BOLA_POS_INICIAL, cg.TELA, cg.BOLA_TAMANHO))
                         main_ball=balls_in_game[-1]
@@ -628,9 +614,9 @@ while running:
 
                 if second_count - first_count >= count:
                     if index==2:
-                        c1.play()
+                        sounds.c1.play()
                     else:
-                        c23.play()
+                        sounds.c23.play()
                     index+=1
                     first_count=second_count
 

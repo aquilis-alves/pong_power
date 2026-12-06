@@ -20,3 +20,4 @@ class sounds:
     stop_ball_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "stop_ball.wav"))
     gold_knife_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "gold_knife.wav"))
     wall_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "impact_wall.wav"))
+    atention = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "atention.wav"))

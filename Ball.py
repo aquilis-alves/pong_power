@@ -3,14 +3,10 @@ import os
 import random
 from Config import Config as cg
 from Sprites import Sprites as spt
+from Sounds import sounds
 
 class Ball:
     speed_XY=[1,-1]
-    
-    pygame.mixer.init()
-    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-    wall_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "impact_wall.wav"))
-    
 
     def __init__(self, position, screen_size, radius, color="white"):
         self.position=pygame.Vector2(position)
@@ -92,12 +88,12 @@ class Ball:
         if self.position.y > inferior:
             self.position.y = inferior
             self.speed[1] = -abs(self.speed[1])
-            self.wall_sound.play()
+            sounds.wall_sound.play()
             
         elif self.position.y < superior:
             self.position.y = superior
             self.speed[1] = abs(self.speed[1])
-            self.wall_sound.play()
+            sounds.wall_sound.play()
 
         self.position.x+=self.speed[0]
         self.position.y+=self.speed[1]
