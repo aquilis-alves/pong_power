@@ -157,6 +157,7 @@ class Menu:
                     if resultado is None:
                         continue
                     if resultado.startswith("melhor") or resultado.startswith("partida"):
+                        sounds.save_sound.play()
                         if self._editar_nomes():
                             return resultado
                         break
