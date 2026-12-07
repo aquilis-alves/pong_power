@@ -363,16 +363,16 @@ while running:
     wait_time = random.choice([3000,4000,5000]) 
     inicial_time = pygame.time.get_ticks()
 
-    if menu_option == "MELHOR DE 5":
+    if menu_option == "melhor de 5":
         max_points = 5
         
-    elif menu_option == "MELHOR DE 10":
+    elif menu_option == "melhor 10":
         max_points = 10
         
-    elif menu_option == "PARTIDA INFINITA":
+    elif menu_option == "partida infinita":
         max_points = -1
         
-    elif menu_option == 'SAIR':
+    elif menu_option == 'sair':
         pygame.quit()
 
     

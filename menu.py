@@ -1,6 +1,7 @@
 import pygame
 from Config import Config as cg
 from Ball import Ball
+from Sounds import sounds
 
 class Menu:
 
@@ -158,6 +159,8 @@ class Menu:
                
 
             self.draw()
+            music = sounds.menu_music_bg
+            music.play(-1)
             self.clock.tick(cg.FPS)
 
 
