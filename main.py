@@ -14,6 +14,7 @@ from campo import criar_campo
 from Sounds import sounds
 
 pygame.init()
+sounds.apply_volume()
 screen = pygame.display.set_mode(cg.TELA)
 clock = pygame.time.Clock()
 running = True

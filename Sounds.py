@@ -1,6 +1,6 @@
 import os
 import pygame
-from Config import Config
+from Config import Config as cg
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -22,7 +22,12 @@ class sounds:
     wall_sound = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "impact_wall.wav"))
     atention = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "atention.wav"))
     menu_music_bg = pygame.mixer.Sound(os.path.join(BASE_DIR, "assets", "sounds", "bg_menu_loop.mp3"))
-        
+    
+    @classmethod
+    def apply_volume(cls):
+        for nome, valor in vars(cls).items():
+            if isinstance(valor, pygame.mixer.Sound) and nome != "menu_music_bg":
+                valor.set_volume(cg.EFFECTS_VOLUME)
         
         
         
