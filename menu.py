@@ -148,8 +148,10 @@ class Menu:
         music.set_volume(0.05)
         music.play(-1)
         
+        running = True
+        
         try:
-            while True:
+            while running:
                 for event in pygame.event.get():
                     resultado = self._tratar_evento(event)
                     if resultado is None:
@@ -158,6 +160,8 @@ class Menu:
                         if self._editar_nomes():
                             return resultado
                         break
+                    if event.type == pygame.quit():
+                        running = False
                     return resultado
 
                 self.draw()
