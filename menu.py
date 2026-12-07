@@ -144,24 +144,26 @@ class Menu:
     def run(self):
         self.selecionado = 0
   
+        music = sounds.menu_music_bg
+        music.set_volume(0.05)
+        music.play(-1)
         
-        while True:
-            for event in pygame.event.get():
-              
-                resultado = self._tratar_evento(event)
-                if resultado is None:
-                    continue
-                if resultado.startswith("MELHOR") or resultado.startswith("PARTIDA"):
-                    if self._editar_nomes():
-                        return resultado
-                    break           
-                return resultado 
-               
+        try:
+            while True:
+                for event in pygame.event.get():
+                    resultado = self._tratar_evento(event)
+                    if resultado is None:
+                        continue
+                    if resultado.startswith("melhor") or resultado.startswith("partida"):
+                        if self._editar_nomes():
+                            return resultado
+                        break
+                    return resultado
 
-            self.draw()
-            music = sounds.menu_music_bg
-            music.play(-1)
-            self.clock.tick(cg.FPS)
+                self.draw()
+                self.clock.tick(cg.FPS)
+        finally:
+            music.fadeout(500)
 
 
 # Teste isolado: python menu.py

@@ -366,14 +366,14 @@ while running:
     if menu_option == "melhor de 5":
         max_points = 5
         
-    elif menu_option == "melhor 10":
+    elif menu_option == "melhor de 10":
         max_points = 10
         
     elif menu_option == "partida infinita":
         max_points = -1
         
     elif menu_option == 'sair':
-        pygame.quit()
+        running = False
 
     
     while max_points != 0:
