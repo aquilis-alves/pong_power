@@ -595,8 +595,12 @@ while running:
                 for _ in range(passos):
                     
                     ball.move(1 / passos)
-                    for p in players:
-                        colidir(ball, p)
+                    if ball is main_ball:
+                        for p in players:
+                            colidir(ball, p)
+                            
+                    else:
+                        ball.move()
                         
                 ball.animation_ball(screen)
                 
