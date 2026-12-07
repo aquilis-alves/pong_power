@@ -11,7 +11,7 @@ class Menu:
         escolha = menu.run()   # retorna o texto da opção em minúsculo
     """
 
-    def __init__(self, screen, clock, titulo="THE pong", opcoes=("Jogar 5", "Jogar 10", "Jogar Inf", "Sair")):
+    def __init__(self, screen, clock, titulo="THE pong", opcoes=("MELHOR DE 5", "MELHOR DE 10", "PARTIDA INFINITA", "SAIR")):
         self.screen = screen
         self.clock = clock
         self.titulo = titulo
@@ -43,7 +43,7 @@ class Menu:
     def _tratar_evento(self, event):
         """Retorna a opção escolhida (str) ou None se nada foi decidido."""
         if event.type == pygame.QUIT:
-            return "sair"
+            return "SAIR"
 
         if event.type == pygame.KEYDOWN:
             if event.key in (pygame.K_UP, pygame.K_w):
@@ -53,7 +53,7 @@ class Menu:
             elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
                 return self._escolhida(self.selecionado)
             elif event.key == pygame.K_ESCAPE:
-                return "sair"
+                return "SAIR"
 
         if event.type == pygame.MOUSEMOTION:
             for i, r in enumerate(self.rects):
@@ -128,7 +128,7 @@ class Menu:
 
         for i, texto in enumerate(self.opcoes):
             ativo = i == self.selecionado
-            cor = cg.AMARELO if ativo else cg.BLACK
+            cor = cg.AMARELO if ativo else cg.BRANCO
             rotulo = f"> {texto} <" if ativo else texto
             surf = self.item_font.render(rotulo, True, cor)
             self.screen.blit(surf, surf.get_rect(center=self.rects[i].center))
@@ -150,7 +150,7 @@ class Menu:
                 resultado = self._tratar_evento(event)
                 if resultado is None:
                     continue
-                if resultado.startswith("jogar"):
+                if resultado.startswith("MELHOR") or resultado.startswith("PARTIDA"):
                     if self._editar_nomes():
                         return resultado
                     break           

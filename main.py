@@ -43,7 +43,6 @@ lasers = []
 smokes = []
 smokes.clear()
 
-
 big_bar_orange = pygame.transform.scale(spt.bar_orange, (spt.bar_orange.get_width(), spt.bar_orange.get_height() + 60))
 big_bar_blue = pygame.transform.scale(spt.bar_blue, (spt.bar_blue.get_width(), spt.bar_blue.get_height() + 60))
 
@@ -364,16 +363,16 @@ while running:
     wait_time = random.choice([3000,4000,5000]) 
     inicial_time = pygame.time.get_ticks()
 
-    if menu_option == "jogar 5":
+    if menu_option == "MELHOR DE 5":
         max_points = 5
         
-    elif menu_option == "jogar 10":
+    elif menu_option == "MELHOR DE 10":
         max_points = 10
         
-    elif menu_option == "jogar inf":
+    elif menu_option == "PARTIDA INFINITA":
         max_points = -1
         
-    elif menu_option == 'sair':
+    elif menu_option == 'SAIR':
         pygame.quit()
 
     
