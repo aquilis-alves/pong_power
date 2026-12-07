@@ -81,7 +81,7 @@ class Ball:
         screen.blit(self.actual_sprite, (self.position.x, self.position.y))
 
 
-    def update(self, screen):
+    def move(self, fraction=1.0):
         superior = 50
         inferior = cg.ALTURA - self.radius
 
@@ -95,11 +95,13 @@ class Ball:
             self.speed[1] = abs(self.speed[1])
             sounds.wall_sound.play()
 
-        self.position.x+=self.speed[0]
-        self.position.y+=self.speed[1]
+        self.position.x+=self.speed[0] * fraction
+        self.position.y+=self.speed[1] * fraction
 
         self.form=pygame.Rect(self.position.x, self.position.y, self.radius, self.radius)
-
+        
+    def update(self, screen):
+        self.move()
         self.animation_ball(screen)
                 
             

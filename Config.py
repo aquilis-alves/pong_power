@@ -29,10 +29,14 @@ class Config:
     ENERGY_POWER_SHOT = 2
     POWER_SHOT_SPEED = 5
     MAX_BALL_SPEED = 10
+    MAX_STEP = 6
     MAX_POWERS = 3
     LASER_SPREAD_PUSH = 4
     LASER_SPREAD_BALL = 4
-    DEBUG_HITBOX = False
+    DEBUG_HITBOX = True
     
     # effects volume
     EFFECTS_VOLUME = 0.3
+    
+    # velocidade da bola
+    
