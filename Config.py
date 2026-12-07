@@ -33,7 +33,7 @@ class Config:
     MAX_POWERS = 3
     LASER_SPREAD_PUSH = 4
     LASER_SPREAD_BALL = 4
-    DEBUG_HITBOX = True
+    DEBUG_HITBOX = False
     
     # effects volume
     EFFECTS_VOLUME = 0.3
