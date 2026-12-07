@@ -146,7 +146,7 @@ class Laser:
 
     def target_velocity(self):
         if self.kind == 'push':
-            return pygame.Vector2(getattr(self.target, 'vel', (0, 0)))
+            return pygame.Vector2(self.target.speed)
         return pygame.Vector2(self.target.speed) * cg.FPS   # bola: px/frame -> px/s
 
     def predict_point(self):
@@ -577,12 +577,8 @@ while running:
                 del powers_in_game[power]
 
 
-        vel_bola = pygame.Vector2(ball.speed).length() * cg.FPS
-
         for p in players:  
             p.update(dt, screen)
-            colidir(main_ball, p)
-            p.speed = vel_bola
 
         
         second_count=pygame.time.get_ticks()
@@ -591,7 +587,16 @@ while running:
         for ball in balls_in_game[:]:
             
             if game_on:
-                ball.update(screen)
+                passos = max(1, math.ceil(pygame.Vector2(ball.speed).length() / cg.MAX_STEP))
+                
+                for _ in range(passos):
+                    
+                    ball.move(1 / passos)
+                    for p in players:
+                        colidir(ball, p)
+                        
+                ball.animation_ball(screen)
+                
                 if ball==main_ball:
                     if scored(ball, player1, player2):
                         sounds.point_sound.play()
@@ -647,7 +652,7 @@ while running:
             index=-1
             
     
-        draw_other_things(screen, player2, player1)
+        draw_other_things(screen, player1, player2)
         
         pygame.display.flip()
 
