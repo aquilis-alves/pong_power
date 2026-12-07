@@ -1,5 +1,7 @@
 import pygame
 from Config import Config as cg
+from campo import criar_campo
+
 
 class Game_over:
     
@@ -7,6 +9,7 @@ class Game_over:
         self.screen = screen
         self.clock = clock
         self.winner = winner
+        self.campo=criar_campo(cg.LARGURA, cg.ALTURA)
         
         # fontes criadas uma única vez
         self.titulo_font = pygame.font.SysFont('consolas', 80, bold=True)
@@ -17,7 +20,7 @@ class Game_over:
     
     
     def draw(self):
-        self.screen.fill(cg.BLACK)
+        self.screen.blit(self.campo, (0,0))
         
         if self.winner != False:
             text = self.titulo_font.render(f"{self.winner} Ganhou!!!", True, cg.BRANCO)
@@ -42,6 +45,7 @@ class Game_over:
         
         while running:
             for event in pygame.event.get():
+                
                 quit = pygame.key.get_pressed()
                 if quit[pygame.K_ESCAPE] or quit[pygame.K_RETURN]or event.type == pygame.QUIT:
                     running = False

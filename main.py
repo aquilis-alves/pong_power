@@ -46,6 +46,8 @@ smokes.clear()
 big_bar_orange = pygame.transform.scale(spt.bar_orange, (spt.bar_orange.get_width(), spt.bar_orange.get_height() + 60))
 big_bar_blue = pygame.transform.scale(spt.bar_blue, (spt.bar_blue.get_width(), spt.bar_blue.get_height() + 60))
 
+    
+
 def pick_bar(p, normal, small, big):
     if p.small and p.big:
         return normal
@@ -333,6 +335,18 @@ def draw_energy(screen, p, x):
 
     screen.blit(small_font.render(texto, True, cor_texto), (x, y + h + 4))
 
+def draw_other_things(screen, player1, player2):
+
+    screen.blit(font.render(f'{player2.score}', True, (255,255,255)), [(cg.LARGURA//2)+30, 15])
+    screen.blit(font.render(f'{player1.score}', True, (255,255,255)), [(cg.LARGURA//2)-40, 15])
+    screen.blit(font.render(f'{player2.nome}', True, (255,255,255)), [(cg.LARGURA//2)+150, 15])
+    screen.blit(font.render(f'{player1.nome}', True, (255,255,255)), [(cg.LARGURA//2)-370, 15])
+    pygame.draw.rect(screen, (242, 133, 0), ((cg.LARGURA//2)-380, 8, 230, 40), 3)
+    pygame.draw.rect(screen, (0, 100, 255), ((cg.LARGURA//2)+140, 8, 230, 40), 3)
+    
+    draw_energy(screen, player1, 20)
+    draw_energy(screen, player2, cg.LARGURA - 220)
+
 while running:
 
     menu_option = menu.run()
@@ -506,20 +520,14 @@ while running:
                                 sounds.atention.play()
                                 main_ball.speed=[0, 0]
 
-
-                    
-
                     case 'Random_direction':
                         
                         pygame.draw.circle(screen, (0,200, 255), (main_ball.form.centerx, main_ball.form.centery), main_ball.radius//2+3, 40)
                         
 
-                                
-                    
+                        
         dt = clock.tick(cg.FPS) / 1000
 
-
-        
         for event in pygame.event.get():
             if event.type == pygame.KEYDOWN:
                 for p in players:
@@ -638,17 +646,7 @@ while running:
             index=-1
             
     
-        # pygame.draw.line(screen, (255,255,255), (0, 50), (1280, 50), 4)
-        screen.blit(font.render(f'{player2.score}', True, (255,255,255)), [(cg.LARGURA//2)+30, 15])
-        screen.blit(font.render(f'{player1.score}', True, (255,255,255)), [(cg.LARGURA//2)-40, 15])
-        screen.blit(font.render(f'{player2.nome}', True, (255,255,255)), [(cg.LARGURA//2)+150, 15])
-        screen.blit(font.render(f'{player1.nome}', True, (255,255,255)), [(cg.LARGURA//2)-370, 15])
-        pygame.draw.rect(screen, (242, 133, 0), ((cg.LARGURA//2)-380, 8, 230, 40), 3)
-        pygame.draw.rect(screen, (0, 100, 255), ((cg.LARGURA//2)+140, 8, 230, 40), 3)
-       
-        draw_energy(screen, player1, 20)
-        draw_energy(screen, player2, cg.LARGURA - 220)
-
+        draw_other_things(screen, player2, player1)
         
         pygame.display.flip()
 

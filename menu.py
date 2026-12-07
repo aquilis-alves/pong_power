@@ -2,6 +2,7 @@ import pygame
 from Config import Config as cg
 from Ball import Ball
 from Sounds import sounds
+from campo import criar_campo
 
 class Menu:
 
@@ -29,6 +30,7 @@ class Menu:
 
         self.largura, self.altura = cg.LARGURA, cg.ALTURA
         self.rects = self._criar_rects()
+        self.campo=criar_campo(cg.LARGURA, cg.ALTURA)
 
     def _criar_rects(self):
         rects = []
@@ -87,7 +89,7 @@ class Menu:
                         nome += event.unicode
 
             # desenho
-            self.screen.fill(cg.AZUL)
+            self.screen.blit(self.campo, (0,0))
 
             titulo = self.titulo_font.render(prompt, True, cg.BRANCO)
             self.screen.blit(titulo, titulo.get_rect(
@@ -121,7 +123,8 @@ class Menu:
         return True
 
     def draw(self):
-        self.screen.fill(cg.AZUL)
+
+        
 
         titulo = self.titulo_font.render(self.titulo, True, cg.BRANCO)
         self.screen.blit(titulo, titulo.get_rect(
@@ -153,6 +156,7 @@ class Menu:
         try:
             while running:
                 for event in pygame.event.get():
+                    self.screen.blit(self.campo, (0,0))
                     resultado = self._tratar_evento(event)
                     if resultado is None:
                         continue
