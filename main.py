@@ -93,10 +93,12 @@ def colidir(ball, p):
     sobre_x = min(ball.form.right, p.form.right) - max(ball.form.left, p.form.left)
     sobre_y = min(ball.form.bottom, p.form.bottom) - max(ball.form.top, p.form.top)
 
+    
     if sobre_x < sobre_y:
+
        
         sounds.hit_sound.play()
-        
+
         if ball.form.centerx < p.form.centerx:
             ball.position.x = p.form.left - ball.radius
             ball.speed[0] = -abs(ball.speed[0] - p.speed.x * 0.01)
@@ -105,8 +107,9 @@ def colidir(ball, p):
             ball.speed[0] = abs(ball.speed[0] + p.speed.x * 0.01)
     else:
         # batida em cima ou embaixo da barra
-        sounds.hit_sound.play()
         
+        sounds.hit_sound.play()
+
         if ball.form.centery < p.form.centery:
             ball.position.y = p.form.top - ball.radius
             ball.speed[1] = -abs(ball.speed[1] - p.speed.y * 0.01)
@@ -437,7 +440,7 @@ while running:
                                 balls_in_game.append(Ball((main_ball.position.x, main_ball.position.y), cg.TELA, cg.BOLA_TAMANHO))
                                 balls_in_game[-1].radius=main_ball.radius
                                 balls_in_game[-1].color=main_ball.color
-                                extra_ball_speed=[1,-1,2,-2,3,-3]
+                                extra_ball_speed=[0.5,-0.5,1,-1,2,-2,3,-3]
                                 balls_in_game[-1].speed=[random.choice(extra_ball_speed), random.choice(extra_ball_speed)]           
                         else:
                             pass
@@ -647,7 +650,9 @@ while running:
             index=-1
             
     
-        draw_other_things(screen, player2, player1)
+        draw_other_things(screen, player1, player2)
+        draw_energy(screen, player1, 20)
+        draw_energy(screen, player2, cg.LARGURA - 220)
         
         pygame.display.flip()
 
